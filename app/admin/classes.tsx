@@ -455,7 +455,7 @@ export default function AdminClassesScreen() {
                 value={pointsGoal}
                 onChangeText={setPointsGoal}
                 placeholder={t('classPointsGoalPlaceholder')}
-                placeholderTextColor="#94a3b8"
+                placeholderTextColor={Colors.outline}
                 keyboardType="number-pad"
                 textAlign="right"
                 style={AS.inputSmall}
@@ -552,7 +552,7 @@ const S = StyleSheet.create({
     fontFamily: 'Fredoka_700Bold',
   } as any,
   classGoalSub: {
-    color: '#64748b', fontSize: 12, marginTop: 2, textAlign: 'right', writingDirection: 'rtl',
+    color: Colors.outline, fontSize: 12, marginTop: 2, textAlign: 'right', writingDirection: 'rtl',
   } as any,
 
   // Stepper

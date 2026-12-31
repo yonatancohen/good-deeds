@@ -23,14 +23,9 @@ import { supabase } from '@/lib/supabase';
 import {
   AUTH_EMAIL_RATE_LIMIT_MESSAGE,
   inviteTeacher,
-  resetAllTeacherPasswords,
-  resetTeacherPassword,
   sendTeacherSetupEmail,
 } from '@/lib/teacherInvite';
-import {
-  SCHOOL_DEFAULT_PASSWORD,
-  usesTeacherDefaultPassword,
-} from '@/lib/teacherDefaultPassword';
+import { hasTeacherDefaultPassword, resetAllTeacherPasswords, resetTeacherPassword } from '@/lib/teacherPassword';
 import { filterClassesByCurrentYear } from '@/lib/schoolYear';
 import { confirmAction } from '@/lib/confirm';
 import { safeBack } from '@/lib/navigation';
@@ -199,6 +194,10 @@ export default function AdminTeachersScreen() {
   const [selectedClasses, setSelectedClasses] = useState<Set<string>>(new Set());
   const [assigning, setAssigning] = useState(false);
   const [passwordEmailSendingId, setPasswordEmailSendingId] = useState<string | null>(null);
+  const [hasDefaultPassword, setHasDefaultPassword] = useState(false);
+  useEffect(() => {
+    hasTeacherDefaultPassword().then((res) => setHasDefaultPassword(res.ok && res.isSet));
+  }, []);
   const [resettingPasswords, setResettingPasswords] = useState(false);
   const [resettingTeacherId, setResettingTeacherId] = useState<string | null>(null);
 
@@ -500,7 +499,7 @@ export default function AdminTeachersScreen() {
   function handleResetTeacherPassword(teacher: UserRow) {
     confirmAction(
       'איפוס סיסמה',
-      `לאפס את הסיסמה של ${teacher.display_name} ל-${SCHOOL_DEFAULT_PASSWORD}?`,
+      `לאפס את הסיסמה של ${teacher.display_name} לסיסמת בית הספר?`,
       async () => {
         setResettingTeacherId(teacher.id);
         const result = await resetTeacherPassword(teacher.id);
@@ -511,7 +510,7 @@ export default function AdminTeachersScreen() {
         }
         Alert.alert(
           '✅ עודכן',
-          `${teacher.display_name} יכול להיכנס עם:\n${teacher.email}\n${SCHOOL_DEFAULT_PASSWORD}`,
+          `${teacher.display_name} יכול להיכנס עם ${teacher.email} וסיסמת בית הספר.`,
         );
       },
       'אפס סיסמה',
@@ -521,7 +520,7 @@ export default function AdminTeachersScreen() {
   function handleResetAllTeacherPasswords() {
     confirmAction(
       'איפוס סיסמאות לכל המורים',
-      `לאפס את הסיסמה של כל המורים (לא מנהלים) ל-${SCHOOL_DEFAULT_PASSWORD}?\n\nהמורים יצטרכו להתחבר מחדש.`,
+      `לאפס את הסיסמה של כל המורים (לא מנהלים) לסיסמת בית הספר?\n\nהמורים יצטרכו להתחבר מחדש.`,
       async () => {
         setResettingPasswords(true);
         const result = await resetAllTeacherPasswords();
@@ -529,13 +528,13 @@ export default function AdminTeachersScreen() {
         if (!result.ok) {
           Alert.alert(
             'שגיאה',
-            `${result.message}\n\nאם הפונקציה לא קיימת — הריצו את מיגרציה 009_admin_reset_teacher_passwords ב-Supabase SQL Editor.`,
+            result.message,
           );
           return;
         }
         Alert.alert(
           '✅ עודכן',
-          `עודכנו ${result.count} מורים.\nסיסמה: ${SCHOOL_DEFAULT_PASSWORD}`,
+          `עודכנו ${result.count} מורים לסיסמת בית הספר.`,
         );
       },
       'אפס הכל',
@@ -560,7 +559,7 @@ export default function AdminTeachersScreen() {
                   handleResetAllTeacherPasswords();
                 }}
                 light
-                accessibilityLabel={`אפס סיסמאות כל המורים ל${SCHOOL_DEFAULT_PASSWORD}`}
+                accessibilityLabel={`אפס סיסמאות כל המורים לסיסמת בית הספר`}
               >
                 {resettingPasswords ? (
                   <ActivityIndicator size="small" color={Colors.primaryDark} />
@@ -622,7 +621,7 @@ export default function AdminTeachersScreen() {
                             handleResetTeacherPassword(user);
                           }}
                           style={AS.iconBtn}
-                          accessibilityLabel={`אפס סיסמה של ${user.display_name} ל${SCHOOL_DEFAULT_PASSWORD}`}
+                          accessibilityLabel={`אפס סיסמה של ${user.display_name} לסיסמת בית הספר`}
                         >
                           {resettingTeacherId === user.id ? (
                             <ActivityIndicator size="small" color={Colors.primaryDark} />
@@ -728,8 +727,8 @@ export default function AdminTeachersScreen() {
 
         <View style={{ backgroundColor: Colors.secondarySurface, borderRadius: 10, padding: 12, marginBottom: 16, borderWidth: 1, borderColor: Colors.border }}>
           <Text style={{ color: Colors.secondary, fontSize: 12, textAlign: 'right', writingDirection: 'rtl', lineHeight: 18 } as any}>
-            {usesTeacherDefaultPassword()
-              ? `מורה חדש נוצר עם סיסמת בית הספר הקבועה (${SCHOOL_DEFAULT_PASSWORD}). העבירו למורה את האימייל והסיסמה. אפשר תמיד לשלוח שוב קישור לאיפוס סיסמה מהכפתור עם האייקון של המייל.`
+            {hasDefaultPassword
+              ? `מורה חדש נוצר עם סיסמת בית הספר שהוגדרה בהגדרות. העבירו למורה את האימייל והסיסמה. אפשר תמיד לשלוח שוב קישור לאיפוס סיסמה מהכפתור עם האייקון של המייל.`
               : 'המורה אמור לקבל מייל עם קישור לקביעת סיסמה. אם לא מגיע — בדקו תיקיית דואר זבל והגדרות אימייל ב-Supabase (Redirect URLs + SMTP).'}
           </Text>
         </View>

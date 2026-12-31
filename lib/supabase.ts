@@ -25,5 +25,21 @@ export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
   },
 });
 
+/**
+ * Separate client for creating someone else's account. `signUp` can sign its
+ * client in as the new user, which would otherwise replace the admin's session.
+ */
+export function createSignUpClient() {
+  return createClient<Database>(supabaseUrl, supabaseAnonKey, {
+    auth: {
+      storageKey: 'teacher-sign-up',
+      autoRefreshToken: false,
+      persistSession: false,
+      detectSessionInUrl: false,
+      flowType: 'implicit',
+    },
+  });
+}
+
 export type { Database } from '@/types/supabase';
 export type { Tables, TablesInsert, TablesUpdate } from '@/types/supabase';

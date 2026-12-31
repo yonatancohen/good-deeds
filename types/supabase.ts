@@ -384,13 +384,19 @@ export type Database = {
         Returns: string
       }
       admin_reset_teacher_passwords: {
-        Args: { p_password?: string }
+        Args: never
         Returns: number
       }
       admin_reset_teacher_password: {
-        Args: { p_user_id: string; p_password?: string }
+        Args: { p_user_id: string }
         Returns: undefined
       }
+      admin_set_teacher_default_password: {
+        Args: { p_password: string }
+        Returns: undefined
+      }
+      admin_has_teacher_default_password: { Args: never; Returns: boolean }
+      admin_random_password: { Args: never; Returns: string }
       is_admin: { Args: never; Returns: boolean }
       is_teacher: { Args: never; Returns: boolean }
     }
