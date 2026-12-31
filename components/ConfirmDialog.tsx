@@ -11,9 +11,10 @@ import React, {
   createContext, useContext, useEffect, useRef, useState,
 } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet,
+  View, TouchableOpacity, StyleSheet,
   Modal, Animated, Platform,
 } from 'react-native';
+import { Text } from '@/components/Text';
 import { Colors } from '@/components/ui';
 import { TriangleAlert } from 'lucide-react-native';
 import { shadow } from '@/lib/shadow';
@@ -133,7 +134,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
 const S = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(15,23,42,0.45)',
+    backgroundColor: 'rgba(42,11,61,0.45)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -148,21 +149,21 @@ const S = StyleSheet.create({
     paddingTop: 28,
     paddingBottom: 20,
     alignItems: 'center',
-    ...shadow('#0f172a', 16, 32, 0.18, 24),
+    ...shadow(Colors.text, 16, 32, 0.18, 24),
   },
   iconWrap: {
     width: 56, height: 56, borderRadius: 16,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Colors.dangerLight,
     alignItems: 'center', justifyContent: 'center',
     marginBottom: 16,
   },
   title: {
-    fontSize: 17, fontWeight: '700', color: '#0f172a',
+    fontSize: 17, fontWeight: '700', color: Colors.text,
     textAlign: 'center', marginBottom: 8,
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
   } as any,
   message: {
-    fontSize: 14, color: '#64748b',
+    fontSize: 14, color: Colors.outline,
     textAlign: 'center', lineHeight: 20,
     marginBottom: 4,
   } as any,
@@ -171,11 +172,11 @@ const S = StyleSheet.create({
   },
   btnCancel: {
     flex: 1, height: 46, borderRadius: 12,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.surface,
     alignItems: 'center', justifyContent: 'center',
   },
   btnCancelText: {
-    fontSize: 15, fontWeight: '600', color: '#475569',
+    fontSize: 15, fontWeight: '600', color: Colors.outline,
   } as any,
   btnConfirm: {
     flex: 1, height: 46, borderRadius: 12,

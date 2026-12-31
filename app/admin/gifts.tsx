@@ -2,8 +2,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   View,
-  Text,
-  TextInput,
   TouchableOpacity,
   ActivityIndicator,
   ScrollView,
@@ -12,6 +10,7 @@ import {
   Platform,
   useWindowDimensions,
 } from 'react-native';
+import { Text, TextInput } from '@/components/Text';
 import PrimarySwitch from '@/components/PrimarySwitch';
 import AdminSheet from '@/components/AdminSheet';
 import { Gift as GiftIcon, Pencil, Trash2, Plus, ChevronRight } from 'lucide-react-native';
@@ -53,7 +52,7 @@ const GIFT_SCHEME_ACTIVE: GiftScheme = {
 const GIFT_SCHEME_INACTIVE: GiftScheme = {
   bg: '#fff',
   text: Colors.muted,
-  sub: '#94a3b8',
+  sub: Colors.outline,
   bubble: Colors.surface,
   icon: Colors.surface,
   thumbOn: Colors.primaryDark,
@@ -286,7 +285,7 @@ export default function AdminGiftsScreen() {
       </View>
 
       {loading ? (
-        <ActivityIndicator size="large" color={Colors.primary} style={{ marginTop: 48 }} accessibilityLabel="טוען" />
+        <ActivityIndicator size="large" color={Colors.brand} style={{ marginTop: 48 }} accessibilityLabel="טוען" />
       ) : (
         <ScrollView style={AS.list} contentContainerStyle={listPad}>
           <View style={pageContent}>
@@ -300,7 +299,7 @@ export default function AdminGiftsScreen() {
 
             {gifts.length === 0 ? (
               <View style={AS.emptyWrap}>
-                <View style={[AS.emptyIcon, { backgroundColor: '#DCFCE7' }]}><GiftIcon size={28} color="#059669" /></View>
+                <View style={[AS.emptyIcon, { backgroundColor: Colors.successSurface }]}><GiftIcon size={28} color={Colors.success} /></View>
                 <Text style={AS.emptyTitle}>אין פרסים עדיין</Text>
                 <Text style={AS.emptyHint}>לחץ על "+ הוספה" כדי להוסיף.</Text>
               </View>
@@ -332,7 +331,7 @@ export default function AdminGiftsScreen() {
 
         <Text style={AS.fieldLabel}>שם הפרס</Text>
         <Text style={AS.fieldHint}>לדוגמה: פיצה לכיתה, ערב קולנוע</Text>
-        <TextInput value={name} onChangeText={setName} placeholder="פיצה לכיתה" placeholderTextColor="#94a3b8" textAlign="right" style={AS.input} accessibilityLabel="שם הפרס" />
+        <TextInput value={name} onChangeText={setName} placeholder="פיצה לכיתה" placeholderTextColor={Colors.outline} textAlign="right" style={AS.input} accessibilityLabel="שם הפרס" />
 
         <Text style={AS.fieldLabel}>תיאור (אופציונלי)</Text>
         <Text style={AS.fieldHint}>מידע נוסף על המתנה</Text>
@@ -340,7 +339,7 @@ export default function AdminGiftsScreen() {
           value={description}
           onChangeText={setDescription}
           placeholder="פיצה אישית לכל תלמיד"
-          placeholderTextColor="#94a3b8"
+          placeholderTextColor={Colors.outline}
           textAlign="right"
           multiline
           numberOfLines={2}
@@ -350,7 +349,7 @@ export default function AdminGiftsScreen() {
 
         <View style={AS.sheetBtns}>
           <TouchableOpacity onPress={handleSave} disabled={saving} style={[saving ? AS.saveBtnDisabled : AS.saveBtn, webPointer]} accessibilityRole="button" accessibilityLabel="שמור">
-            {saving ? <ActivityIndicator color="#fff" /> : <Text style={AS.saveBtnText}>{t('save')}</Text>}
+            {saving ? <ActivityIndicator color={Colors.primaryDark} /> : <Text style={AS.saveBtnText}>{t('save')}</Text>}
           </TouchableOpacity>
           <TouchableOpacity onPress={closeGiftModal} style={[AS.cancelBtn, webPointer]} accessibilityRole="button" accessibilityLabel="ביטול">
             <Text style={AS.cancelBtnText}>{t('cancel')}</Text>
@@ -372,8 +371,8 @@ const S = StyleSheet.create({
     minHeight: 168,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(212,197,171,0.4)',
-    ...shadow('#785900', 0, 8, 0.05, 12),
+    borderColor: 'rgba(217,194,232,0.4)',
+    ...shadow(Colors.brandDeep, 0, 8, 0.05, 12),
   },
   cubeDesktop: { minHeight: 180 },
   cubeInactive: {
@@ -381,7 +380,7 @@ const S = StyleSheet.create({
     borderColor: Colors.border,
     borderStyle: 'dashed',
     opacity: 0.88,
-    ...shadow('#785900', 0, 6, 0.06, 2),
+    ...shadow(Colors.brandDeep, 0, 6, 0.06, 2),
   },
 
   cubeTop: {
@@ -410,11 +409,11 @@ const S = StyleSheet.create({
   },
   cubeActionDanger: {
     backgroundColor: '#fff',
-    borderColor: 'rgba(186,26,26,0.15)',
+    borderColor: 'rgba(194,32,63,0.15)',
   },
   cubeActionDangerMuted: {
     backgroundColor: Colors.dangerLight,
-    borderColor: 'rgba(186,26,26,0.12)',
+    borderColor: 'rgba(194,32,63,0.12)',
   },
 
   cubeBody: {
@@ -428,7 +427,7 @@ const S = StyleSheet.create({
   cubeName: {
     fontSize: 20,
     fontWeight: '700',
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
     textAlign: 'center',
     writingDirection: 'rtl',
     lineHeight: 26,

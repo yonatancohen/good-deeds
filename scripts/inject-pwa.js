@@ -20,7 +20,7 @@ const APP_NAME = 'תפסתי אותך בטוב';
 const SHORT_NAME = 'תפסתי אותך בטוב';
 const DESCRIPTION =
   'מערכת לעידוד מעשים טובים בבית הספר — מורים מעניקים נקודות לתלמידים על מעשים טובים, והכיתות צוברות נקודות לקראת מתנה.';
-const THEME_COLOR = '#fff8f2';
+const THEME_COLOR = '#8A35BA';
 const SPLASH_BG = '#ecdbfb';
 const VIEWPORT =
   'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover';

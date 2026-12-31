@@ -3,8 +3,6 @@ import { ChevronRight } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
-  Text,
-  TextInput,
   TouchableOpacity,
   ActivityIndicator,
   
@@ -14,6 +12,7 @@ import {
   Platform,
   StyleSheet,
 } from 'react-native';
+import { Text, TextInput } from '@/components/Text';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import '@/lib/i18n';
@@ -80,8 +79,8 @@ const P = StyleSheet.create({
   pillFull: { flex: 1, minWidth: 0, paddingHorizontal: 4 },
   pillOn:  { backgroundColor: Colors.primary, borderColor: Colors.primary },
   pillOff: { backgroundColor: Colors.surface, borderColor: Colors.border },
-  pillText: { fontSize: 15, fontWeight: '700', fontFamily: 'Baloo2_700Bold' } as any,
-  pillTextOn:  { color: '#fff' },
+  pillText: { fontSize: 15, fontWeight: '700', fontFamily: 'Fredoka_700Bold' } as any,
+  pillTextOn:  { color: Colors.primaryDark },
   pillTextOff: { color: Colors.muted },
 });
 
@@ -141,7 +140,7 @@ export default function AdminSettingsScreen() {
   if (loading) {
     return (
       <SafeAreaView style={AS.centered}>
-        <ActivityIndicator size="large" color={Colors.primary} accessibilityLabel="טוען" />
+        <ActivityIndicator size="large" color={Colors.brand} accessibilityLabel="טוען" />
       </SafeAreaView>
     );
   }
@@ -164,7 +163,7 @@ export default function AdminSettingsScreen() {
         <ScrollView style={{ flex: 1 }} contentContainerStyle={listPad} keyboardShouldPersistTaps="handled">
           <View style={pageContent}>
             <View style={{
-              backgroundColor: '#fff', borderRadius: 20, borderWidth: 1, borderColor: '#f1f5f9',
+              backgroundColor: '#fff', borderRadius: 20, borderWidth: 1, borderColor: Colors.surface,
               paddingHorizontal: 16, paddingVertical: 20, gap: 20,
             }}>
               {/* School Name */}
@@ -175,7 +174,7 @@ export default function AdminSettingsScreen() {
                   value={schoolName}
                   onChangeText={setSchoolName}
                   placeholder="בית ספר שלנו"
-                  placeholderTextColor="#94a3b8"
+                  placeholderTextColor={Colors.outline}
                   textAlign="right"
                   style={AS.inputSmall}
                   accessibilityLabel="שדה שם בית הספר"
@@ -202,7 +201,7 @@ export default function AdminSettingsScreen() {
                   value={globalGoal}
                   onChangeText={setGlobalGoal}
                   placeholder="100"
-                  placeholderTextColor="#94a3b8"
+                  placeholderTextColor={Colors.outline}
                   keyboardType="number-pad"
                   textAlign="right"
                   style={AS.inputSmall}
@@ -217,7 +216,7 @@ export default function AdminSettingsScreen() {
         <View style={{
           paddingTop: 12, paddingBottom: 16,
           backgroundColor: Colors.bg,
-          borderTopWidth: 1, borderTopColor: '#f1f5f9',
+          borderTopWidth: 1, borderTopColor: Colors.surface,
         }}>
           <View style={pageContent}>
             <View style={AS.sheetBtns}>
@@ -229,7 +228,7 @@ export default function AdminSettingsScreen() {
                 accessibilityLabel="שמור הגדרות"
                 accessibilityState={{ disabled: saving }}
               >
-                {saving ? <ActivityIndicator color="#fff" /> : <Text style={AS.saveBtnText}>{t('save')}</Text>}
+                {saving ? <ActivityIndicator color={Colors.primaryDark} /> : <Text style={AS.saveBtnText}>{t('save')}</Text>}
               </TouchableOpacity>
             </View>
           </View>

@@ -1,10 +1,10 @@
 import React from 'react'; // needed for JSX
 import {
   View,
-  Text,
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
+import { Text } from '@/components/Text';
 import { useRouter, usePathname } from 'expo-router';
 import {
   Star,
@@ -66,7 +66,7 @@ export default function AdminSidebar() {
         accessibilityLabel="עבור לדף הבית של ממשק הניהול"
       >
         <View style={S.logoBox}>
-          <Star size={20} color="#fff" />
+          <Star size={20} color={Colors.primaryDark} />
         </View>
         <View style={S.logoText}>
           <Text style={S.schoolName} numberOfLines={1}>
@@ -82,7 +82,7 @@ export default function AdminSidebar() {
       <View style={S.navList}>
         {navItems.map((item) => {
           const active = isActive(item.route);
-          const iconColor = active ? Colors.primary : '#64748b';
+          const iconColor = active ? Colors.brand : Colors.outline;
           return (
             <TouchableOpacity
               key={item.route}
@@ -115,7 +115,7 @@ export default function AdminSidebar() {
           accessibilityLabel="עבור לתצוגה הציבורית"
         >
           <View style={S.navIcon}>
-            <Globe size={18} color="#64748b" />
+            <Globe size={18} color={Colors.outline} />
           </View>
           <Text style={S.navLabel}>תצוגה ציבורית</Text>
         </TouchableOpacity>
@@ -138,7 +138,7 @@ export default function AdminSidebar() {
             accessibilityRole="button"
             accessibilityLabel="התנתק מהמערכת"
           >
-            <LogOut size={16} color="#64748b" />
+            <LogOut size={16} color={Colors.outline} />
           </TouchableOpacity>
         </View>
       </View>
@@ -151,7 +151,7 @@ const S = StyleSheet.create({
     width: 240,
     backgroundColor: '#fff',
     borderLeftWidth: 1,
-    borderLeftColor: '#E2E8F0',
+    borderLeftColor: Colors.border,
     flex: 1,
   },
 
@@ -177,14 +177,14 @@ const S = StyleSheet.create({
   schoolName: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.text,
     textAlign: 'right',
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
     writingDirection: 'rtl',
   } as any,
   adminLabel: {
     fontSize: 11,
-    color: '#94A3B8',
+    color: Colors.outline,
     textAlign: 'right',
     writingDirection: 'rtl',
     marginTop: 1,
@@ -193,7 +193,7 @@ const S = StyleSheet.create({
   // ── Divider ──
   divider: {
     height: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.surface,
     marginHorizontal: 0,
   },
 
@@ -226,13 +226,13 @@ const S = StyleSheet.create({
   navLabel: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#64748b',
+    color: Colors.outline,
     textAlign: 'right',
     writingDirection: 'rtl',
     flex: 1,
   } as any,
   navLabelActive: {
-    color: Colors.primary,
+    color: Colors.brand,
     fontWeight: '700',
   } as any,
 
@@ -254,13 +254,13 @@ const S = StyleSheet.create({
   userName: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#1e293b',
+    color: Colors.text,
     textAlign: 'right',
     writingDirection: 'rtl',
   } as any,
   userEmail: {
     fontSize: 11,
-    color: '#94A3B8',
+    color: Colors.outline,
     textAlign: 'right',
     writingDirection: 'rtl',
     marginTop: 1,
@@ -269,7 +269,7 @@ const S = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 8,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

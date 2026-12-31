@@ -11,7 +11,6 @@
 import React, { useState, useMemo } from 'react';
 import {
   View,
-  Text,
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
@@ -19,8 +18,9 @@ import {
   Alert,
   Platform,
   StyleSheet,
-  TextInput,
 } from 'react-native';
+import Animated, { FadeInDown, FadeOut } from 'react-native-reanimated';
+import { Text, TextInput } from '@/components/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChevronRight, Plus, ClipboardList, Users, Trash2, Pencil, Trophy, Upload, Gift, AlertTriangle } from 'lucide-react-native';
@@ -145,7 +145,7 @@ function GiveCreditSheet({ visible, student, deeds, userId, onClose, onSuccess }
         value={note}
         onChangeText={setNote}
         placeholder="לדוגמה: עזרה לחבר בשיעורי בית"
-        placeholderTextColor="#94a3b8"
+        placeholderTextColor={Colors.outline}
         textAlign="right"
         multiline
         numberOfLines={2}
@@ -261,7 +261,7 @@ function ClassCreditSheet({
         value={note}
         onChangeText={setNote}
         placeholder="לדוגמה: עזרה בניקיון הכיתה"
-        placeholderTextColor="#94a3b8"
+        placeholderTextColor={Colors.outline}
         textAlign="right"
         multiline
         numberOfLines={2}
@@ -386,10 +386,10 @@ function RedeemGiftSheet({
       <Text style={S.sectionHint}>המתנה שהכיתה בחרה</Text>
 
       {loadingGifts ? (
-        <ActivityIndicator color={Colors.primary} style={{ marginVertical: 24 }} />
+        <ActivityIndicator color={Colors.brand} style={{ marginVertical: 24 }} />
       ) : gifts.length === 0 ? (
         <View style={S.noGiftsBanner}>
-          <AlertTriangle size={18} color="#D97706" />
+          <AlertTriangle size={18} color={Colors.warning} />
           <Text style={S.noGiftsText}>
             אין מתנות פעילות במערכת. פנה/י למנהל להוספת מתנות בקטלוג.
           </Text>
@@ -421,7 +421,7 @@ function RedeemGiftSheet({
         value={note}
         onChangeText={setNote}
         placeholder="לדוגמה: פיצה עם הכיתה"
-        placeholderTextColor="#94a3b8"
+        placeholderTextColor={Colors.outline}
         textAlign="right"
         multiline
         numberOfLines={2}
@@ -521,7 +521,7 @@ function EditClassCreditSheet({ visible, event, onClose, onSaved }: EditClassCre
         value={note}
         onChangeText={setNote}
         placeholder="הערה"
-        placeholderTextColor="#94a3b8"
+        placeholderTextColor={Colors.outline}
         textAlign="right"
         multiline
         numberOfLines={2}
@@ -634,15 +634,8 @@ function ClassCreditItem({
       style={AS.row}
       accessibilityLabel={`${item.amount} נקודות לכיתה, ${moment(item.created_at).fromNow()}`}
     >
-      <View style={S.studentAvatar}>
-        <Text
-          style={[
-            S.studentAvatarText,
-            item.amount >= 10 && S.classCreditAvatarSm,
-          ]}
-        >
-          +{item.amount}
-        </Text>
+      <View style={S.studentPoints}>
+        <Text style={S.studentPointsText}>+{item.amount}</Text>
       </View>
       <View style={AS.rowLeft}>
         <Text style={AS.rowTitle}>נקודות לכיתה</Text>
@@ -656,7 +649,6 @@ function ClassCreditItem({
           <TactileIconBtn
             onPress={onEdit}
             style={AS.iconBtn}
-            shadowColor="rgba(79,70,50,0.12)"
             accessibilityLabel="ערוך נקודות לכיתה"
           >
             <Pencil size={16} color={Colors.muted} />
@@ -664,7 +656,6 @@ function ClassCreditItem({
           <TactileIconBtn
             onPress={() => { if (!deleting) onDelete(); }}
             style={AS.iconBtnDanger}
-            shadowColor="rgba(186,26,26,0.18)"
             accessibilityLabel="מחק נקודות לכיתה"
           >
             {deleting ? (
@@ -789,10 +780,8 @@ function StudentItem({ student, credits, onGiveCredit, onViewHistory, onEdit }: 
       style={AS.row}
       accessibilityLabel={`${first_name} ${last_name} — ${credits} נקודות`}
     >
-      <View style={S.studentAvatar}>
-        <Text style={S.studentAvatarText}>
-          {first_name.charAt(0)}{last_name.charAt(0)}
-        </Text>
+      <View style={S.studentPoints}>
+        <Text style={S.studentPointsText}>{credits}</Text>
       </View>
       <View style={AS.rowLeft}>
         <Text style={AS.rowTitle}>{first_name} {last_name}</Text>
@@ -801,16 +790,14 @@ function StudentItem({ student, credits, onGiveCredit, onViewHistory, onEdit }: 
       <View style={AS.rowActions}>
         <TactileIconBtn
           onPress={onGiveCredit}
-          style={AS.iconBtnPrimary}
-          shadowColor="rgba(120,89,0,0.22)"
+          style={S.giveBtn}
           accessibilityLabel={`הוסף נקודה ל${first_name} ${last_name}`}
         >
-          <Plus size={16} color={Colors.primaryDark} />
+          <Plus size={20} color="#fff" />
         </TactileIconBtn>
         <TactileIconBtn
           onPress={onViewHistory}
           style={AS.iconBtnSecondary}
-          shadowColor="rgba(0,96,172,0.2)"
           accessibilityLabel={`היסטוריית נקודות של ${first_name} ${last_name}`}
         >
           <ClipboardList size={16} color={Colors.secondary} />
@@ -818,13 +805,32 @@ function StudentItem({ student, credits, onGiveCredit, onViewHistory, onEdit }: 
         <TactileIconBtn
           onPress={onEdit}
           style={AS.iconBtn}
-          shadowColor="rgba(79,70,50,0.12)"
           accessibilityLabel={`ערוך ${first_name} ${last_name}`}
         >
           <Pencil size={16} color={Colors.muted} />
         </TactileIconBtn>
       </View>
     </View>
+  );
+}
+
+// ── Points toast ──────────────────────────────────────────────────────────────
+
+function PointsToast({ text, onDone }: { text: string; onDone: () => void }) {
+  React.useEffect(() => {
+    const timer = setTimeout(onDone, 2200);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <Animated.View
+      entering={FadeInDown.springify().damping(13).stiffness(200)}
+      exiting={FadeOut.duration(180)}
+      style={S.toast}
+      pointerEvents="none"
+      accessibilityLiveRegion="polite"
+    >
+      <Text style={S.toastText}>{text}</Text>
+    </Animated.View>
   );
 }
 
@@ -860,7 +866,7 @@ export default function ClassDetailScreen() {
   const goal = resolveClassGoal(classRow, settings?.global_goal);
 
   // Local optimistic state
-  const [locallyAddedStudents, setLocallyAddedStudents] = useState<Array<{ student: StudentRow; credits: number }>>([]);
+  const [locallyAddedStudents,   setLocallyAddedStudents]   = useState<Array<{ student: StudentRow; credits: number }>>([]);
   const [localClassCredits, setLocalClassCredits] = useState(0);
 
   // Sheet visibility
@@ -878,15 +884,21 @@ export default function ClassDetailScreen() {
   const [pointsTab,          setPointsTab]          = useState<'class' | 'students'>('class');
   const [studentSearch,      setStudentSearch]      = useState('');
 
+  const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
+
+  function showToast(amount: number, name: string) {
+    setToast({ id: Date.now(), text: `\u2066+${amount}\u2069 ל${name}` });
+  }
+
   React.useEffect(() => {
     setStudentSearch('');
   }, [classId]);
 
   // Derived student list (with optimistic mutations)
-  const visibleStudents = useMemo(() => [
-    ...students,
-    ...locallyAddedStudents,
-  ], [students, locallyAddedStudents]);
+  const visibleStudents = useMemo(
+    () => [...students, ...locallyAddedStudents],
+    [students, locallyAddedStudents],
+  );
 
   const filteredStudents = useMemo(() => {
     const q = studentSearch.trim().toLowerCase();
@@ -984,31 +996,35 @@ export default function ClassDetailScreen() {
 
   const className = classRow?.name ?? '';
 
+  const goalReached = goal > 0 && classTotal >= goal;
+
   const jarBlock = (
-    <View style={S.jarSection}>
-      <PompomJar value={cappedTotal} max={goal} size="lg" showHeroStats />
-      {cappedTotal >= goal && (
-        <>
-          <View style={S.goalReachedBadge}>
-            <Trophy size={14} color="#065f46" />
-            <Text style={S.goalReachedText}>הכיתה הגיעה למטרה!</Text>
-          </View>
-          <View style={S.redeemCtaRow}>
-            <DepthPressable
-              onPress={() => setRedeemVisible(true)}
-              accessibilityLabel="ממש מתנה לכיתה"
-              style={[S.redeemCtaBtn, ptr]}
-              depth={4}
-              borderRadius={16}
-              color={Colors.primaryDark}
-            >
-              <Gift size={18} color={Colors.primaryDark} />
-              <Text style={S.redeemCtaBtnText}>ממש מתנה</Text>
-            </DepthPressable>
-          </View>
-        </>
+    <View style={[S.jarSection, isDesktop && S.jarSectionDesktop]}>
+      <View style={S.countRow}>
+        <Text style={S.count}>{cappedTotal}</Text>
+        <Text style={S.countOf}>מתוך {goal}</Text>
+      </View>
+      {goalReached && (
+        <View style={S.goalReachedBadge}>
+          <Trophy size={16} color={Colors.primaryDark} />
+          <Text style={S.goalReachedText}>הכיתה הגיעה למטרה!</Text>
+        </View>
       )}
+      <PompomJar value={cappedTotal} max={goal} size="lg" />
     </View>
+  );
+
+  const mainCta = (
+    <DepthPressable
+      onPress={() => (goalReached ? setRedeemVisible(true) : setClassCreditVisible(true))}
+      accessibilityLabel={goalReached ? 'ממש מתנה לכיתה' : 'הוספת נקודות לכיתה'}
+      style={[S.cta, goalReached && S.ctaGoal, ptr]}
+      depth={6}
+      borderRadius={22}
+    >
+      {goalReached ? <Gift size={22} color={Colors.primaryDark} /> : <Plus size={22} color={Colors.primaryDark} />}
+      <Text style={S.ctaText}>{goalReached ? 'ממש מתנה' : 'הוספת נקודות לכיתה'}</Text>
+    </DepthPressable>
   );
 
   const pointsBlock = (
@@ -1026,20 +1042,19 @@ export default function ClassDetailScreen() {
 
       {pointsTab === 'class' ? (
         <View style={S.pointsTabPanel}>
-          <View style={S.classCtaRow}>
+          {goalReached && <View style={S.classCtaRow}>
             <DepthPressable
               onPress={() => setClassCreditVisible(true)}
               accessibilityLabel="הוספת נקודות לכיתה"
               style={[AS.addBtn, S.classCtaAddBtn, ptr]}
               depth={5}
               borderRadius={16}
-              color="#003d6b"
               flat
             >
               <Plus size={15} color={Colors.secondary} />
               <Text style={S.classCtaAddBtnText}>הוספת נקודות לכיתה</Text>
             </DepthPressable>
-          </View>
+          </View>}
           <ClassCreditHistory
             events={classCreditEvents}
             currentUserId={user?.id ?? ''}
@@ -1055,7 +1070,6 @@ export default function ClassDetailScreen() {
             <TactileIconBtn
               onPress={() => setUploadVisible(true)}
               style={AS.iconBtnSecondary}
-              shadowColor="rgba(0,96,172,0.2)"
               accessibilityLabel={rosterImportA11y()}
             >
               <Upload size={16} color={Colors.secondary} />
@@ -1077,7 +1091,7 @@ export default function ClassDetailScreen() {
 
           {studentsLoading ? (
             <ActivityIndicator
-              color={Colors.primary}
+              color={Colors.brand}
               style={{ marginVertical: 40 }}
               accessibilityLabel="טוען תלמידים"
             />
@@ -1092,7 +1106,6 @@ export default function ClassDetailScreen() {
               <TactileIconBtn
                 onPress={() => setUploadVisible(true)}
                 style={[AS.iconBtnSecondary, { marginTop: 12 }]}
-                shadowColor="rgba(0,96,172,0.2)"
                 accessibilityLabel={rosterImportA11y('העלאת רשימת תלמידים')}
               >
                 <Upload size={16} color={Colors.secondary} />
@@ -1158,21 +1171,13 @@ export default function ClassDetailScreen() {
         contentContainerStyle={S.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-      {isDesktop ? (
-        <View style={pageContent}>
+        <View style={isDesktop ? [pageContent, S.columns] : undefined}>
           {jarBlock}
-          {pointsBlock}
-          <View style={{ height: 32 }} />
-        </View>
-      ) : (
-        <>
-          {jarBlock}
-          <View style={pageContent}>
+          <View style={[S.sheet, isDesktop ? S.sheetDesktop : pageContent]}>
+            <View style={S.ctaWrap}>{mainCta}</View>
             {pointsBlock}
-            <View style={{ height: 32 }} />
           </View>
-        </>
-      )}
+        </View>
       </ScrollView>
 
       {classId ? (
@@ -1195,8 +1200,9 @@ export default function ClassDetailScreen() {
         userId={user?.id ?? ''}
         classId={classId}
         onClose={() => setClassCreditVisible(false)}
-        onSuccess={() => {
+        onSuccess={(amount) => {
           setClassCreditVisible(false);
+          showToast(amount, `כיתה ${className}`);
           refreshCredits();
         }}
       />
@@ -1232,8 +1238,10 @@ export default function ClassDetailScreen() {
         deeds={deeds}
         userId={user?.id ?? ''}
         onClose={() => setGiveCreditStudent(null)}
-        onSuccess={() => {
+        onSuccess={(_studentId, amount) => {
+          showToast(amount, giveCreditStudent?.first_name ?? '');
           setGiveCreditStudent(null);
+          setLocallyAddedStudents([]);
           refetch();
         }}
       />
@@ -1262,7 +1270,7 @@ export default function ClassDetailScreen() {
           value={studentFirstName}
           onChangeText={setStudentFirstName}
           placeholder="לדוגמה: יוסי"
-          placeholderTextColor="#94a3b8"
+          placeholderTextColor={Colors.outline}
           textAlign="right"
           style={S.formInput}
           accessibilityLabel="שם פרטי"
@@ -1274,7 +1282,7 @@ export default function ClassDetailScreen() {
           value={studentLastName}
           onChangeText={setStudentLastName}
           placeholder="לדוגמה: כהן"
-          placeholderTextColor="#94a3b8"
+          placeholderTextColor={Colors.outline}
           textAlign="right"
           style={[S.formInput, { marginBottom: 24 }]}
           accessibilityLabel="שם משפחה"
@@ -1313,6 +1321,7 @@ export default function ClassDetailScreen() {
         </View>
       </AdminSheet>
 
+      {toast && <PointsToast key={toast.id} text={toast.text} onDone={() => setToast(null)} />}
     </SafeAreaView>
   );
 }
@@ -1320,13 +1329,13 @@ export default function ClassDetailScreen() {
 // ── Styles ────────────────────────────────────────────────────────────────────
 
 const S = StyleSheet.create({
-  screen:   { flex: 1, backgroundColor: Colors.bg },
+  screen:   { flex: 1, backgroundColor: Colors.lilac },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.bg },
 
   // ── Header — AS.headerInner; larger title on class detail ──
   teacherHeaderTitle: {
-    fontSize: 20, fontWeight: '700', color: Colors.primaryDark,
-    fontFamily: 'Baloo2_700Bold',
+    fontSize: 24, fontWeight: '700', color: Colors.primaryDark,
+    fontFamily: 'Fredoka_700Bold',
     textAlign: 'right', writingDirection: 'rtl',
   } as any,
   headerLeft: { flex: 1, minWidth: 0 },
@@ -1342,57 +1351,41 @@ const S = StyleSheet.create({
   } as any,
 
   // ── Scroll content ──
-  scrollContent: {
-    paddingBottom: 32,
-  },
+  scrollContent: { flexGrow: 1 },
 
-  // ── Jar section ──
-  jarSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 32,
-    paddingHorizontal: 24,
-    backgroundColor: Colors.jarBand,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-  },
+  // ── Jar ──
+  jarSection: { alignItems: 'center', paddingTop: 4, paddingBottom: 40 },
+  jarSectionDesktop: { width: 380, paddingBottom: 0 },
+  countRow: { flexDirection: HEBREW_ROW, alignItems: 'baseline', gap: 10 },
+  count: { fontSize: 84, lineHeight: 92, color: '#7A2AA8', fontFamily: 'Fredoka_700Bold' },
+  countOf: { fontSize: 24, color: Colors.primaryDark, fontFamily: 'Fredoka_600SemiBold', writingDirection: 'rtl' },
   goalReachedBadge: {
-    flexDirection: HEBREW_ROW,
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#d1fae5',
-    borderRadius: 999,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    marginTop: 12,
+    flexDirection: HEBREW_ROW, alignItems: 'center', gap: 7,
+    backgroundColor: Colors.peach, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 7,
   },
-  goalReachedText: {
-    color: '#065f46', fontWeight: '700', fontSize: 14,
-    writingDirection: 'rtl',
-  } as any,
-  redeemCtaRow: {
-    marginTop: 12,
-    width: '100%',
+  goalReachedText: { color: Colors.primaryDark, fontSize: 16, fontFamily: 'Fredoka_600SemiBold', writingDirection: 'rtl' },
+
+  // ── White sheet with the button across its top edge ──
+  columns: { flexDirection: HEBREW_ROW, alignItems: 'flex-start', gap: 28, paddingTop: 44 },
+  sheet: {
+    flexGrow: 1, backgroundColor: Colors.card, paddingBottom: 32,
+    borderTopLeftRadius: 34, borderTopRightRadius: 34,
   },
-  redeemCtaBtn: {
-    flexDirection: HEBREW_ROW,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    alignSelf: 'stretch',
-    width: '100%',
-    backgroundColor: Colors.primary,
-    paddingVertical: 14,
-    minHeight: 48,
-    borderRadius: 16,
+  sheetDesktop: { flex: 1, minWidth: 0, borderRadius: 34, paddingHorizontal: 28 },
+  ctaWrap: { marginTop: -32 },
+  cta: {
+    flexDirection: HEBREW_ROW, alignItems: 'center', justifyContent: 'center', gap: 9,
+    minHeight: 64, borderRadius: 22, backgroundColor: Colors.primary,
   },
-  redeemCtaBtnText: {
-    color: Colors.primaryDark,
-    fontWeight: '700',
-    fontSize: 15,
-    fontFamily: 'Baloo2_700Bold',
-    writingDirection: 'rtl',
-  } as any,
+  ctaGoal: { backgroundColor: Colors.mint },
+  ctaText: { color: Colors.primaryDark, fontSize: 21, fontFamily: 'Fredoka_600SemiBold', writingDirection: 'rtl' },
+
+  toast: {
+    position: 'absolute', bottom: 34, alignSelf: 'center',
+    backgroundColor: Colors.primaryDark, borderRadius: 999, paddingHorizontal: 24, paddingVertical: 13,
+  },
+  toastText: { color: '#fff', fontSize: 19, fontFamily: 'Fredoka_600SemiBold', writingDirection: 'rtl' },
+
   sectionHint: {
     color: Colors.muted,
     fontSize: 12,
@@ -1423,9 +1416,9 @@ const S = StyleSheet.create({
     flexDirection: HEBREW_ROW,
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: Colors.warningSurface,
     borderWidth: 1,
-    borderColor: '#FCD34D',
+    borderColor: Colors.primary,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
@@ -1433,7 +1426,7 @@ const S = StyleSheet.create({
   },
   noGiftsText: {
     flex: 1,
-    color: '#92400E',
+    color: Colors.warning,
     fontSize: 13,
     textAlign: 'right',
     writingDirection: 'rtl',
@@ -1476,18 +1469,12 @@ const S = StyleSheet.create({
     marginTop: 2,
     writingDirection: 'rtl',
   } as any,
-  classCreditAvatarSm: {
-    fontSize: 11,
-  } as any,
-  classCtaAddBtn: {
-    backgroundColor: Colors.secondaryLight,
-    alignSelf: 'flex-end',
-  },
+  classCtaAddBtn: { backgroundColor: Colors.primaryLight, alignSelf: 'flex-end' },
   classCtaAddBtnText: {
     color: Colors.secondary,
     fontWeight: '700',
     fontSize: 14,
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
     writingDirection: 'rtl',
   } as any,
   amountRow: {
@@ -1506,7 +1493,7 @@ const S = StyleSheet.create({
   },
   amountBtnActive: { backgroundColor: Colors.primary, borderColor: Colors.primary },
   amountBtnInactive: { backgroundColor: '#fff', borderColor: Colors.border },
-  amountBtnText: { fontWeight: '700', fontSize: 16, color: '#334155' } as any,
+  amountBtnText: { fontWeight: '700', fontSize: 16, color: Colors.text } as any,
   amountBtnTextActive: { color: Colors.primaryDark },
 
   studentsHeaderRow: {
@@ -1516,36 +1503,29 @@ const S = StyleSheet.create({
     marginBottom: 12,
   },
   studentsLabel: {
-    fontSize: 11, fontWeight: '700', color: Colors.muted,
-    textTransform: 'uppercase', letterSpacing: 0.8,
+    fontSize: 15, fontWeight: '700', color: Colors.muted,
     writingDirection: 'rtl',
   } as any,
   studentSearchInput: {
     marginBottom: 12,
   },
-  studentAvatar: {
-    backgroundColor: Colors.primaryLight,
-    borderRadius: 12,
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: 12,
+  studentPoints: {
+    minWidth: 46, height: 46, borderRadius: 23, paddingHorizontal: 8,
+    backgroundColor: Colors.peach, alignItems: 'center', justifyContent: 'center', marginLeft: 12,
   },
-  studentAvatarText: {
-    color: Colors.primaryDark,
-    fontWeight: '700',
-    fontSize: 13,
-    fontFamily: 'Baloo2_700Bold',
-  } as any,
+  studentPointsText: { color: Colors.primaryDark, fontSize: 19, fontFamily: 'Fredoka_700Bold' },
+  giveBtn: {
+    width: 44, height: 44, borderRadius: 14, backgroundColor: Colors.brand,
+    alignItems: 'center', justifyContent: 'center',
+  },
 
   // ── Empty card ──
   emptyCard: {
     backgroundColor: '#fff', borderRadius: 16, padding: 32,
-    alignItems: 'center', borderWidth: 1, borderColor: '#f1f5f9',
+    alignItems: 'center', borderWidth: 1, borderColor: Colors.surface,
   },
   emptyIconBox: {
-    width: 56, height: 56, backgroundColor: '#f1f5f9', borderRadius: 20,
+    width: 56, height: 56, backgroundColor: Colors.surface, borderRadius: 20,
     alignItems: 'center', justifyContent: 'center', marginBottom: 12,
   },
   emptyCardText: {
@@ -1559,14 +1539,14 @@ const S = StyleSheet.create({
   sheetTitle: {
     fontSize: 17, fontWeight: '700', color: Colors.primaryDark,
     textAlign: 'right', marginBottom: 4,
-    fontFamily: 'Baloo2_700Bold', writingDirection: 'rtl',
+    fontFamily: 'Fredoka_700Bold', writingDirection: 'rtl',
   } as any,
   sheetSub: {
     color: Colors.muted, fontSize: 14, textAlign: 'right',
     marginBottom: 20, writingDirection: 'rtl',
   } as any,
   sectionLabel: {
-    color: '#334155', fontWeight: '600', fontSize: 14,
+    color: Colors.text, fontWeight: '600', fontSize: 14,
     textAlign: 'right', marginBottom: 4, writingDirection: 'rtl',
   } as any,
   deedRowWrap: {
@@ -1584,18 +1564,18 @@ const S = StyleSheet.create({
   deedPillInactive: { backgroundColor: '#fff', borderColor: Colors.border },
   deedAmount: { fontWeight: '700', fontSize: 18 } as any,
   deedAmountActive:   { color: Colors.primaryDark },
-  deedAmountInactive: { color: '#1e293b' },
+  deedAmountInactive: { color: Colors.text },
   deedName: { fontSize: 11, marginTop: 3, textAlign: 'center', writingDirection: 'rtl' } as any,
   deedNameActive:   { color: Colors.primaryDark },
-  deedNameInactive: { color: '#94a3b8' },
+  deedNameInactive: { color: Colors.outline },
 
   // ── Note input ──
   noteInput: {
     backgroundColor: Colors.bg, borderWidth: 1, borderColor: Colors.border,
     borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12,
-    color: '#1e293b', fontSize: 14, textAlign: 'right', marginBottom: 20,
+    color: Colors.text, fontSize: 14, textAlign: 'right', marginBottom: 20,
     writingDirection: 'rtl',
-    fontFamily: 'Nunito_400Regular',
+    fontFamily: 'Assistant_400Regular',
   } as any,
 
   // ── Form input ──
@@ -1611,26 +1591,26 @@ const S = StyleSheet.create({
   historyItem: {
     flexDirection: HEBREW_ROW, alignItems: 'flex-start', justifyContent: 'space-between',
     backgroundColor: Colors.bg, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12,
-    marginBottom: 8, borderWidth: 1, borderColor: '#f1f5f9',
+    marginBottom: 8, borderWidth: 1, borderColor: Colors.surface,
   },
   historyItemLeft: { flex: 1, marginLeft: 12 },
   historyTopRow: { flexDirection: HEBREW_ROW, alignItems: 'center', gap: 8, marginBottom: 2 },
   historyAmtBadge: {
-    backgroundColor: '#DBEAFE', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2,
+    backgroundColor: Colors.secondarySurface, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2,
   },
-  historyAmtText: { color: '#1d4ed8', fontWeight: '700', fontSize: 12 } as any,
+  historyAmtText: { color: Colors.secondary, fontWeight: '700', fontSize: 12 } as any,
   historyDeedName: {
-    color: '#1e293b', fontWeight: '500', fontSize: 14,
+    color: Colors.text, fontWeight: '500', fontSize: 14,
     textAlign: 'right', writingDirection: 'rtl',
   } as any,
   historyNote: {
-    color: '#64748b', fontSize: 12, textAlign: 'right', marginTop: 2, writingDirection: 'rtl',
+    color: Colors.outline, fontSize: 12, textAlign: 'right', marginTop: 2, writingDirection: 'rtl',
   } as any,
   historyMeta: { flexDirection: HEBREW_ROW, alignItems: 'center', gap: 4, marginTop: 4 },
-  historyMetaText: { color: '#94a3b8', fontSize: 12, writingDirection: 'rtl' } as any,
-  historyMetaDot:  { color: '#cbd5e1', fontSize: 12 },
+  historyMetaText: { color: Colors.outline, fontSize: 12, writingDirection: 'rtl' } as any,
+  historyMetaDot:  { color: Colors.border, fontSize: 12 },
   deleteBtn: {
-    backgroundColor: '#FEF2F2', borderRadius: 12,
+    backgroundColor: Colors.dangerLight, borderRadius: 12,
     width: 44, height: 44, alignItems: 'center', justifyContent: 'center',
   },
 });

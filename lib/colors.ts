@@ -1,83 +1,85 @@
 /**
  * Design-system color tokens — single source of truth.
  *
- * Palette: "Cheerful Encouragement" (Stitch board · The Good Deeds Jar)
- * Custom accents: coral #FF6B35 · salmon #F08080 · peach #FFCB91
+ * Palette: "Plush" — taken from the purple pompom in the app icon.
  *
  * Import everywhere as:
  *   import { Colors } from '@/lib/colors';
  * (also re-exported from '@/components/ui' for backward compatibility)
  *
- * ┌─────────────────────────────────────────────────────────────────┐
- * │  Primary   warm amber/yellow  #ffc107  CTA, jar, active nav    │
- * │  Secondary soft blue          #0060ac  admin, nav, info        │
- * │  Success   fresh green        #006e1c  points earned, positive │
- * │  Danger    warm red           #ba1a1a  delete, error states    │
- * │  Coral     custom             #FF6B35  category chip A         │
- * │  Salmon    custom             #F08080  category chip B         │
- * │  Peach     custom             #FFCB91  category chip C         │
- * └─────────────────────────────────────────────────────────────────┘
+ *   Brand     orchid    #8A35BA  public ground, links, active nav, secondary actions
+ *   Primary   marigold  #FFB81C  main buttons, selected pills — always with plum text
+ *   Lilac     lilac     #E3CBF3  headers and the jar band
+ *   Success   mint      #35CFAB  goal reached
+ *   Text      plum      #2A0B3D
  */
 
 export const Colors = {
-  // ── Primary: warm amber / yellow ──────────────────────────────────────────
-  /** Main CTA buttons, active nav, jar fill */
-  primary:       '#ffc107',
-  /** Deep amber — text/icons sitting on a yellow surface */
-  primaryDark:   '#785900',
-  /** Light amber — chips, tag backgrounds, hover surfaces */
-  primaryLight:  '#ffdf9e',
-  /** Softest amber — page background  */
-  primarySurface: '#fff8f2',
+  // ── Brand: orchid ─────────────────────────────────────────────────────────
+  /** Public page ground, links, spinners, icons on light surfaces */
+  brand:        '#8A35BA',
+  /** 3D lip under orchid surfaces, shadow tint */
+  brandDeep:    '#571A7C',
+  /** Header bars and the jar band */
+  lilac:        '#E3CBF3',
 
-  // ── Secondary: soft blue ──────────────────────────────────────────────────
-  /** Admin actions, instructional text, info states */
-  secondary:       '#0060ac',
-  secondaryLight:  '#68abff',
-  secondarySurface: '#d4e3ff',
+  // ── Primary: marigold ─────────────────────────────────────────────────────
+  /** Main CTA buttons and selected states. Never use as text on a light surface. */
+  primary:       '#FFB81C',
+  /** Plum — text/icons sitting on marigold or lilac */
+  primaryDark:   '#3B1054',
+  /** Soft lilac — chips, icon buttons, avatars */
+  primaryLight:  '#EBD9F7',
+  /** Softest lilac — page background */
+  primarySurface: '#F6EEFB',
+  /** Disabled marigold button */
+  primaryDisabled: '#FFE3A3',
 
-  // ── Custom accent trio ────────────────────────────────────────────────────
-  /** Warm coral-orange — category / deed chip A */
-  accent:      '#FF6B35',
-  /** Soft coral-pink  — category / deed chip B */
-  salmon:      '#F08080',
-  /** Warm peach/apricot — category / deed chip C (also accentLight alias) */
-  peach:       '#FFCB91',
+  // ── Secondary: orchid tints ───────────────────────────────────────────────
+  secondary:       '#8A35BA',
+  secondaryLight:  '#D3ABEA',
+  secondarySurface: '#EBD9F7',
+
+  // ── Accent trio (pompom colours) ──────────────────────────────────────────
+  accent:      '#FF6F91',
+  salmon:      '#FF9DB3',
+  peach:       '#FFD36B',
   /** Alias kept for backward compatibility */
-  accentLight: '#FFCB91',
+  accentLight: '#FFD36B',
 
   // ── Success / positive ────────────────────────────────────────────────────
-  success:       '#006e1c',
-  successLight:  '#7ce17b',
-  successSurface: '#ecfdf5',
+  success:       '#0B6B56',
+  /** Goal-reached surfaces — pair with plum text */
+  mint:          '#35CFAB',
+  successLight:  '#A8EBD9',
+  successSurface: '#DDF7F0',
+
+  // ── Warning ───────────────────────────────────────────────────────────────
+  warning:        '#7A4A00',
+  warningSurface: '#FFEBB8',
 
   // ── Danger / error ────────────────────────────────────────────────────────
-  danger:      '#ba1a1a',
-  dangerLight: '#ffdad6',
+  danger:       '#C2203F',
+  dangerLight:  '#FFE1E7',
+  dangerBorder: '#F5B5C2',
 
   // ── Surfaces & layout ─────────────────────────────────────────────────────
-  /** Warm off-white page background */
-  bg:          '#fff8f2',
-  /** Soft warm tint — jar hero band (between white header and page bg) */
-  jarBand:     '#fff3e8',
-  /** White card face */
+  bg:          '#F6EEFB',
+  jarBand:     '#E3CBF3',
   card:        '#ffffff',
-  /** Slightly tinted container surface (inside cards, modals) */
-  surface:     '#f5ede2',
-  /** Dimmed surface — dividers, inactive zones */
-  surfaceDim:  '#e1d9ce',
+  /** Tinted container surface (inputs, inset panels) */
+  surface:     '#F3E9FA',
+  /** Dividers, progress tracks, inactive zones */
+  surfaceDim:  '#E6D7F1',
 
   // ── Text ──────────────────────────────────────────────────────────────────
-  /** Primary text — warm near-black */
-  text:        '#1e1b15',
-  /** Secondary / caption text — warm brown-gray */
-  muted:       '#4f4632',
+  text:        '#2A0B3D',
+  muted:       '#5C4070',
 
   // ── Borders & outlines ────────────────────────────────────────────────────
-  /** Default border color — warm tan */
-  border:      '#d4c5ab',
-  /** Stronger outline for focused / active states */
-  outline:     '#827660',
+  border:      '#D9C2E8',
+  /** Hints, placeholders, stronger outlines */
+  outline:     '#755A87',
 };
 
 export type ColorKey = keyof typeof Colors;

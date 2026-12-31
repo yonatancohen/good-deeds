@@ -2,14 +2,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useCallback, useState } from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
-  TextInput,
   Alert,
   StyleSheet,
 } from 'react-native';
+import { Text, TextInput } from '@/components/Text';
 import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { ChevronRight, UserPlus, Upload, Plus, Trash2 } from 'lucide-react-native';
 import AdminSheet from '@/components/AdminSheet';
@@ -47,7 +46,7 @@ const S = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     color: Colors.primaryDark,
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
   } as any,
   manualRow: {
     flexDirection: HEBREW_ROW,
@@ -78,7 +77,7 @@ const S = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Colors.dangerLight,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -90,7 +89,7 @@ const S = StyleSheet.create({
     alignSelf: 'flex-end',
     marginBottom: 16,
   },
-  addRowText: { color: Colors.primary, fontWeight: '600', fontSize: 14, writingDirection: 'rtl' } as any,
+  addRowText: { color: Colors.brand, fontWeight: '600', fontSize: 14, writingDirection: 'rtl' } as any,
 });
 
 interface ManualRow {
@@ -258,7 +257,7 @@ export default function AdminClassStudentsScreen() {
                   onPress={handleClearAllStudents}
                   disabled={clearing}
                   style={AS.iconBtnDanger}
-                  shadowColor="rgba(220,38,38,0.2)"
+                  shadowColor="rgba(194,32,63,0.2)"
                   accessibilityLabel="מחק את כל התלמידים בכיתה"
                   accessibilityState={{ disabled: clearing }}
                 >
@@ -272,7 +271,7 @@ export default function AdminClassStudentsScreen() {
               <TactileIconBtn
                 onPress={() => setUploadVisible(true)}
                 style={AS.iconBtnSecondary}
-                shadowColor="rgba(0,96,172,0.2)"
+                shadowColor="rgba(138,53,186,0.2)"
                 accessibilityLabel={rosterImportA11y()}
               >
                 <Upload size={16} color={Colors.secondary} />
@@ -290,7 +289,7 @@ export default function AdminClassStudentsScreen() {
       </View>
 
       {loading ? (
-        <ActivityIndicator size="large" color={Colors.primary} style={{ marginTop: 48 }} />
+        <ActivityIndicator size="large" color={Colors.brand} style={{ marginTop: 48 }} />
       ) : !classRow ? (
         <View style={AS.emptyWrap}>
           <Text style={AS.emptyTitle}>כיתה לא נמצאה</Text>
@@ -325,7 +324,7 @@ export default function AdminClassStudentsScreen() {
                     <TactileIconBtn
                       onPress={() => handleDeleteStudent(student)}
                       style={AS.iconBtnDanger}
-                      shadowColor="rgba(220,38,38,0.2)"
+                      shadowColor="rgba(194,32,63,0.2)"
                       accessibilityLabel={`מחק ${student.first_name} ${student.last_name}`}
                     >
                       <Trash2 size={16} color={Colors.danger} />
@@ -350,7 +349,7 @@ export default function AdminClassStudentsScreen() {
                 value={row.first_name}
                 onChangeText={(v) => updateRow(row.id, 'first_name', v)}
                 placeholder="שם פרטי"
-                placeholderTextColor="#94a3b8"
+                placeholderTextColor={Colors.outline}
                 style={S.manualInput}
                 textAlign="right"
                 accessibilityLabel="שם פרטי"
@@ -361,7 +360,7 @@ export default function AdminClassStudentsScreen() {
                 value={row.last_name}
                 onChangeText={(v) => updateRow(row.id, 'last_name', v)}
                 placeholder="שם משפחה"
-                placeholderTextColor="#94a3b8"
+                placeholderTextColor={Colors.outline}
                 style={S.manualInput}
                 textAlign="right"
                 accessibilityLabel="שם משפחה"
@@ -384,7 +383,7 @@ export default function AdminClassStudentsScreen() {
           accessibilityRole="button"
           accessibilityLabel="הוסף שורה"
         >
-          <Plus size={16} color={Colors.primary} />
+          <Plus size={16} color={Colors.brand} />
           <Text style={S.addRowText}>הוסף שורה</Text>
         </TouchableOpacity>
 

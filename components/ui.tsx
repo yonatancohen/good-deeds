@@ -1,7 +1,7 @@
 /**
- * Shared UI components — "Cheerful Encouragement" design system
+ * Shared UI components — "Plush" design system
  * Palette & tokens: lib/colors.ts
- * Typography: Baloo2_700Bold (headings), system sans-serif (body)
+ * Typography: Fredoka (headings), Assistant (body) — both draw Hebrew
  * Touch targets: minimum 44×44px on all interactive elements
  * Icons: lucide-react-native — NO emoji icons in UI
  */
@@ -11,14 +11,15 @@ import {
   Animated,
   TouchableOpacity,
   View,
-  Text,
   ActivityIndicator,
   StyleSheet,
   ViewStyle,
   TextStyle,
   Platform,
   StyleProp,
+  type AccessibilityState,
 } from 'react-native';
+import { Text } from '@/components/Text';
 import { HEBREW_ROW, HEADER_ROW } from '@/lib/rtlLayout';
 import { shadow } from '@/lib/shadow';
 
@@ -26,6 +27,7 @@ import { shadow } from '@/lib/shadow';
 export { Colors } from '@/lib/colors';
 import { Colors } from '@/lib/colors';
 import { DepthShell } from '@/lib/DepthShell';
+import { lipColor } from '@/lib/cardDepth';
 import { hapticLight } from '@/lib/haptics';
 import { AS } from '@/lib/adminStyles';
 import { useBreakpoint } from '@/lib/responsive';
@@ -36,31 +38,31 @@ const USE_ND = Platform.OS !== 'web';
 const S = StyleSheet.create({
   // ── Button ────────────────────────────────────────────────────────────────
   btnBase: {
-    borderRadius: 16,
+    borderRadius: 18,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
     paddingVertical: 16,
     paddingHorizontal: 28,
     minHeight: 54,
-    flexDirection: HEBREW_ROW as const,
+    flexDirection: HEBREW_ROW,
     gap: 8,
   },
   btnFull: { alignSelf: 'stretch' as const },
 
   // Backgrounds
   btnPrimary:         { backgroundColor: Colors.primary },
-  btnPrimaryDisabled: { backgroundColor: '#ffe082' },
-  btnSecondary:       { backgroundColor: '#f5ede2' },
+  btnPrimaryDisabled: { backgroundColor: Colors.primaryDisabled },
+  btnSecondary:       { backgroundColor: Colors.surface },
   btnDanger:          { backgroundColor: Colors.danger },
-  btnDangerDisabled:  { backgroundColor: '#ffb4ab' },
+  btnDangerDisabled:  { backgroundColor: Colors.dangerBorder },
   btnGhost:           { backgroundColor: 'transparent' },
 
   // Text
-  btnTextPrimary:   { color: Colors.primaryDark, fontWeight: '700' as const, fontSize: 17, fontFamily: 'Baloo2_700Bold' } as any,
-  btnTextPrimaryOff:{ color: '#a08000',           fontWeight: '700' as const, fontSize: 17, fontFamily: 'Baloo2_700Bold' } as any,
-  btnTextSecondary: { color: Colors.muted,         fontWeight: '700' as const, fontSize: 17, fontFamily: 'Baloo2_700Bold' } as any,
-  btnTextDanger:    { color: '#fff',               fontWeight: '700' as const, fontSize: 17, fontFamily: 'Baloo2_700Bold' } as any,
-  btnTextGhost:     { color: Colors.primaryDark,   fontWeight: '600' as const, fontSize: 16, fontFamily: 'Baloo2_700Bold' } as any,
+  btnTextPrimary:   { color: Colors.primaryDark, fontWeight: '700' as const, fontSize: 17, fontFamily: 'Fredoka_700Bold' } as any,
+  btnTextPrimaryOff:{ color: Colors.outline,           fontWeight: '700' as const, fontSize: 17, fontFamily: 'Fredoka_700Bold' } as any,
+  btnTextSecondary: { color: Colors.muted,         fontWeight: '700' as const, fontSize: 17, fontFamily: 'Fredoka_700Bold' } as any,
+  btnTextDanger:    { color: '#fff',               fontWeight: '700' as const, fontSize: 17, fontFamily: 'Fredoka_700Bold' } as any,
+  btnTextGhost:     { color: Colors.primaryDark,   fontWeight: '600' as const, fontSize: 16, fontFamily: 'Fredoka_700Bold' } as any,
 
   // ── Card ──────────────────────────────────────────────────────────────────
   card: {
@@ -68,7 +70,7 @@ const S = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     borderColor: Colors.border,
-    ...shadow('#785900', 2, 12, 0.07, 3),
+    ...shadow(Colors.brandDeep, 2, 12, 0.07, 3),
   },
 
   // ── Badge ─────────────────────────────────────────────────────────────────
@@ -80,15 +82,15 @@ const S = StyleSheet.create({
   },
   badgePrimary: { backgroundColor: Colors.primaryLight },
   badgeSuccess: { backgroundColor: Colors.successLight },
-  badgeWarning: { backgroundColor: '#ffdf9e' },
+  badgeWarning: { backgroundColor: Colors.primaryLight },
   badgeMuted:   { backgroundColor: Colors.surfaceDim },
   badgeAccent:  { backgroundColor: Colors.peach },
 
   badgeTextPrimary: { color: Colors.primaryDark,  fontSize: 12, fontWeight: '600' as const },
   badgeTextSuccess: { color: Colors.success,       fontSize: 12, fontWeight: '600' as const },
-  badgeTextWarning: { color: '#5b4300',            fontSize: 12, fontWeight: '600' as const },
+  badgeTextWarning: { color: Colors.primaryDark,            fontSize: 12, fontWeight: '600' as const },
   badgeTextMuted:   { color: Colors.muted,         fontSize: 12, fontWeight: '600' as const },
-  badgeTextAccent:  { color: '#7a3400',            fontSize: 12, fontWeight: '600' as const },
+  badgeTextAccent:  { color: Colors.primaryDark,            fontSize: 12, fontWeight: '600' as const },
 
   // ── Progress bar ──────────────────────────────────────────────────────────
   progressTrack: {
@@ -113,7 +115,7 @@ const S = StyleSheet.create({
     borderBottomColor: Colors.border,
   },
   headerRow: {
-    flexDirection: HEADER_ROW as const,
+    flexDirection: HEADER_ROW,
     alignItems: 'center' as const,
     justifyContent: 'space-between' as const,
   },
@@ -181,7 +183,7 @@ const S = StyleSheet.create({
 
   // ── IconButton ────────────────────────────────────────────────────────────
   iconBtnGhost:  { backgroundColor: 'transparent' },
-  iconBtnMuted:  { backgroundColor: '#f5ede2' },
+  iconBtnMuted:  { backgroundColor: Colors.surface },
   iconBtnDanger: { backgroundColor: Colors.dangerLight },
 });
 
@@ -254,8 +256,9 @@ export function Button({
     useDepthShell ? (
       <DepthShell
         depth={5}
-        borderRadius={16}
+        borderRadius={18}
         pressed={pressed}
+        color={lipColor(Colors.primary)}
         outerStyle={fullWidth ? S.btnFull : undefined}
       >
         <Animated.View style={[S.btnBase, bg]}>
@@ -348,9 +351,11 @@ interface CardProps {
   style?: ViewStyle;
   accessibilityLabel?: string;
   glass?: boolean;
+  /** Colour of a 3D lip under the card */
+  lip?: string;
 }
 
-export function Card({ children, style, accessibilityLabel, glass }: CardProps) {
+export function Card({ children, style, accessibilityLabel, glass, lip }: CardProps) {
   const glassStyle: ViewStyle = glass ? {
     backgroundColor: 'rgba(255,255,255,0.65)',
     borderColor: 'rgba(255,255,255,0.5)',
@@ -359,11 +364,13 @@ export function Card({ children, style, accessibilityLabel, glass }: CardProps) 
       : {}),
   } : {};
 
-  return (
+  const card = (
     <View style={[S.card, glassStyle, style]} accessibilityLabel={accessibilityLabel}>
       {children}
     </View>
   );
+  if (!lip) return card;
+  return <DepthShell depth={7} borderRadius={Number(style?.borderRadius ?? 16)} color={lip}>{card}</DepthShell>;
 }
 
 // ── Badge ─────────────────────────────────────────────────────────────────────
@@ -412,7 +419,7 @@ export function ProgressBar({ value, max, height = 10, accessibilityLabel }: Pro
   // Web: liquid shimmer via inline CSS animation (keyframe injected in injectWebCSS.web.ts)
   const liquidStyle = Platform.OS === 'web' && !reached
     ? ({
-        backgroundImage: 'linear-gradient(90deg, #ffc107 0%, #fabd00 40%, #ffdf9e 70%, #ffc107 100%)',
+        backgroundImage: 'linear-gradient(90deg, #FFB81C 0%, #FFC64A 40%, #FFE3A3 70%, #FFB81C 100%)',
         backgroundSize: '200% 100%',
         animation: 'liquidFlow 2s linear infinite',
         backgroundColor: undefined,
@@ -474,7 +481,7 @@ export function ScreenHeader({ title, subtitle, left, right }: ScreenHeaderProps
     <View style={S.header}>
       <View style={S.headerRow}>
         <View style={{ flex: 1 }}>
-          <Text style={[S.headerTitle, { fontFamily: 'Baloo2_700Bold', writingDirection: 'rtl' }]} accessibilityRole="header">
+          <Text style={[S.headerTitle, { fontFamily: 'Fredoka_700Bold', writingDirection: 'rtl' }]} accessibilityRole="header">
             {title}
           </Text>
           {subtitle && (
@@ -509,7 +516,7 @@ export function EmptyState({ icon, title, description, action }: EmptyStateProps
   return (
     <View style={S.emptyWrap}>
       <View style={S.emptyIcon}>{icon}</View>
-      <Text style={[S.emptyTitle, { fontFamily: 'Baloo2_700Bold', writingDirection: 'rtl' }]}>{title}</Text>
+      <Text style={[S.emptyTitle, { fontFamily: 'Fredoka_700Bold', writingDirection: 'rtl' }]}>{title}</Text>
       {description && (
         <Text style={[S.emptyDesc, { writingDirection: 'rtl' }]}>{description}</Text>
       )}
@@ -555,9 +562,9 @@ export const inputClass =
 
 /** Shared pill-shaped input style — use for TextInput */
 export const inputStyle: ViewStyle = {
-  backgroundColor: '#f4ece7',     // surface-container warm
+  backgroundColor: Colors.surface,     // surface-container warm
   borderWidth: 2,
-  borderColor: '#e9e1db',         // surface-variant warm
+  borderColor: Colors.border,         // surface-variant warm
   borderRadius: 999,              // pill
   paddingHorizontal: 18,
   paddingVertical: 14,
@@ -567,7 +574,7 @@ export const inputStyle: ViewStyle = {
 export const inputFocusStyle: ViewStyle = {
   borderColor: Colors.primary,    // yellow
   ...(Platform.OS === 'web'
-    ? ({ boxShadow: '0 0 0 4px rgba(255,193,7,0.2)' } as any)
+    ? ({ boxShadow: '0 0 0 4px rgba(138,53,186,0.2)' } as any)
     : {}),
 };
 
@@ -581,6 +588,8 @@ interface TactileIconBtnProps {
   style?: any;
   shadowColor?: string;
   accessibilityLabel?: string;
+  accessibilityState?: AccessibilityState;
+  disabled?: boolean;
   depth?: number;
   flat?: boolean;
   children: React.ReactNode;
@@ -589,8 +598,10 @@ interface TactileIconBtnProps {
 export function TactileIconBtn({
   onPress,
   style,
-  shadowColor: _shadowColor = 'rgba(120,89,0,0.2)',
+  shadowColor: _shadowColor,
   accessibilityLabel,
+  accessibilityState,
+  disabled,
   depth = 2,
   flat = true,
   children,
@@ -600,9 +611,10 @@ export function TactileIconBtn({
   const borderRadius = (flatStyle?.borderRadius as number | undefined) ?? 14;
 
   return (
-    <DepthShell depth={depth} borderRadius={borderRadius} pressed={pressed} flat={flat}>
+    <DepthShell depth={depth} borderRadius={borderRadius} pressed={pressed} flat={flat} color={lipColor((StyleSheet.flatten(style) as ViewStyle | undefined)?.backgroundColor)}>
       <TouchableOpacity
         onPress={onPress}
+        disabled={disabled}
         onPressIn={() => {
           hapticLight();
           setPressed(true);
@@ -611,6 +623,7 @@ export function TactileIconBtn({
         activeOpacity={1}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
+        accessibilityState={accessibilityState}
         style={[style, Platform.OS === 'web' ? ({ cursor: 'pointer' } as any) : undefined]}
       >
         {children}
@@ -662,7 +675,7 @@ export function AddBtn({
     );
 
   return (
-    <DepthShell depth={5} borderRadius={16} pressed={pressed} flat outerStyle={style}>
+    <DepthShell depth={5} borderRadius={16} pressed={pressed} flat outerStyle={style} color={lipColor(light ? Colors.primaryLight : Colors.primary)}>
       <TouchableOpacity
         onPress={onPress}
         onPressIn={() => {
@@ -714,7 +727,7 @@ export function DepthPressable({
   const br = borderRadius ?? (flatStyle as ViewStyle | undefined)?.borderRadius ?? 16;
 
   return (
-    <DepthShell depth={depth} borderRadius={br as number} pressed={pressed} flat={flat} color={color}>
+    <DepthShell depth={depth} borderRadius={br as number} pressed={pressed} flat={flat} color={color ?? lipColor(StyleSheet.flatten(style)?.backgroundColor)}>
       <TouchableOpacity
         onPress={onPress}
         onPressIn={() => {

@@ -65,8 +65,8 @@ const S = StyleSheet.create({
     paddingHorizontal: 3, paddingVertical: 3,
     justifyContent: 'center',
   },
-  trackOn:  { backgroundColor: '#ffdf9e' },
-  trackOff: { backgroundColor: '#e9e1db' },
+  trackOn:  { backgroundColor: Colors.primaryDisabled },
+  trackOff: { backgroundColor: Colors.border },
   trackOnColorOn:  { backgroundColor: 'rgba(255,255,255,0.95)' },
   trackOnColorOff: { backgroundColor: 'rgba(0,0,0,0.22)' },
   thumb: {

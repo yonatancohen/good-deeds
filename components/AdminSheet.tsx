@@ -17,6 +17,7 @@ import {
   View,
 } from 'react-native';
 import { X } from 'lucide-react-native';
+import { Colors } from '@/lib/colors';
 import { useBreakpoint } from '@/lib/responsive';
 import { shadow } from '@/lib/shadow';
 
@@ -191,7 +192,7 @@ export default function AdminSheet({
                 accessibilityLabel="סגור"
                 {...(Platform.OS === 'web' ? { cursor: 'pointer' } as any : {})}
               >
-                <X size={18} color="#64748b" />
+                <X size={18} color={Colors.outline} />
               </TouchableOpacity>
             </View>
 
@@ -274,7 +275,7 @@ const S = StyleSheet.create({
   // ── Mobile ──────────────────────────────────────────────────────────────
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+    backgroundColor: 'rgba(42, 11, 61, 0.45)',
     ...(Platform.OS === 'web'
       ? ({ backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)' } as any)
       : {}),
@@ -303,13 +304,13 @@ const S = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#cbd5e1',
+    backgroundColor: Colors.border,
   },
 
   // ── Desktop ──────────────────────────────────────────────────────────────
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.5)',
+    backgroundColor: 'rgba(42, 11, 61, 0.5)',
     alignItems: 'center',
     justifyContent: 'center',
     ...(Platform.OS === 'web'
@@ -322,7 +323,7 @@ const S = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: 24,
     overflow: 'hidden',
-    ...shadow('#0f172a', 24, 48, 0.18, 30),
+    ...shadow(Colors.text, 24, 48, 0.18, 30),
   },
   dialogHeader: {
     flexDirection: HEADER_ROW,
@@ -333,16 +334,16 @@ const S = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#f1f5f9',
+    borderBottomColor: Colors.surface,
     ...WEB_RTL,
   },
   dialogTitle: {
     flex: 1,
     fontSize: 17,
     fontWeight: '700',
-    color: '#0f172a',
+    color: Colors.text,
     textAlign: 'right',
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
     writingDirection: 'rtl',
     marginBottom: 0,
   } as any,
@@ -350,7 +351,7 @@ const S = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: '#f1f5f9',
+    backgroundColor: Colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

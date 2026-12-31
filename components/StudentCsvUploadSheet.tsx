@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
   ActivityIndicator,
   ScrollView,
   Alert,
   StyleSheet,
 } from 'react-native';
+import { Text } from '@/components/Text';
 import { useTranslation } from 'react-i18next';
 import '@/lib/i18n';
 import * as DocumentPicker from 'expo-document-picker';
@@ -28,16 +28,16 @@ import {
 
 const S = StyleSheet.create({
   infoBanner: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: Colors.secondarySurface,
     borderWidth: 1,
-    borderColor: '#BFDBFE',
+    borderColor: Colors.border,
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 12,
     marginBottom: 16,
   },
   infoBannerTitle: {
-    color: '#1e40af',
+    color: Colors.secondary,
     fontWeight: '600',
     fontSize: 14,
     textAlign: 'right',
@@ -45,7 +45,7 @@ const S = StyleSheet.create({
     writingDirection: 'rtl',
   } as any,
   infoBannerText: {
-    color: '#3b82f6',
+    color: Colors.secondary,
     fontSize: 12,
     textAlign: 'right',
     writingDirection: 'rtl',
@@ -54,7 +54,7 @@ const S = StyleSheet.create({
     backgroundColor: Colors.bg,
     borderWidth: 2,
     borderStyle: 'dashed',
-    borderColor: '#cbd5e1',
+    borderColor: Colors.border,
     borderRadius: 20,
     paddingVertical: 40,
     alignItems: 'center',
@@ -70,28 +70,28 @@ const S = StyleSheet.create({
     marginBottom: 12,
   },
   pickTitle: {
-    color: '#334155',
+    color: Colors.text,
     fontWeight: '600',
     fontSize: 16,
     writingDirection: 'rtl',
   } as any,
   pickSub: {
-    color: '#94a3b8',
+    color: Colors.outline,
     fontSize: 13,
     marginTop: 4,
     writingDirection: 'rtl',
   } as any,
   errorBanner: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Colors.dangerLight,
     borderWidth: 1,
-    borderColor: '#FECACA',
+    borderColor: Colors.dangerBorder,
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 12,
     marginBottom: 16,
   },
   errorText: {
-    color: '#dc2626',
+    color: Colors.danger,
     fontSize: 13,
     textAlign: 'right',
     writingDirection: 'rtl',
@@ -108,7 +108,7 @@ const S = StyleSheet.create({
     color: Colors.success,
     fontSize: 14,
     fontWeight: '700',
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
     width: '100%',
     textAlign: 'right',
     writingDirection: 'rtl',
@@ -137,7 +137,7 @@ const S = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(212,197,171,0.4)',
+    borderColor: 'rgba(217,194,232,0.4)',
     overflow: 'hidden',
     marginBottom: 16,
   },
@@ -184,14 +184,14 @@ const S = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     textAlign: 'right',
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
     writingDirection: 'rtl',
   } as any,
   doneWrap: { alignItems: 'center', paddingVertical: 24, paddingHorizontal: 8 },
   doneIconBox: {
     width: 72,
     height: 72,
-    backgroundColor: '#D1FAE5',
+    backgroundColor: Colors.successSurface,
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
@@ -203,7 +203,7 @@ const S = StyleSheet.create({
     color: Colors.text,
     textAlign: 'center',
     marginBottom: 8,
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
     writingDirection: 'rtl',
   } as any,
   doneSub: {
@@ -346,7 +346,7 @@ export default function StudentCsvUploadSheet({
           accessibilityLabel={`בחר קובץ ${IMPORT_FILE_TYPES}`}
         >
           <View style={S.pickIconBox}>
-            <FolderOpen size={28} color={Colors.primary} />
+            <FolderOpen size={28} color={Colors.brand} />
           </View>
           <Text style={S.pickTitle}>לחץ לבחירת קובץ</Text>
           <Text style={S.pickSub}>{`${IMPORT_FILE_TYPES} עם שמות התלמידים`}</Text>

@@ -10,9 +10,10 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
-const STAGGER_MS = 55;
+const STAGGER_MS = 70;
 const MAX_STAGGER_INDEX = 14;
-const SPRING = { damping: 20, stiffness: 240, mass: 0.75 };
+/** Overshoots a little, so tiles land with a bounce. */
+const SPRING = { damping: 13, stiffness: 190, mass: 0.8 };
 
 export interface StaggeredItemProps {
   /** Position in the list (0-based); drives delay */
@@ -30,8 +31,8 @@ export function StaggeredItem({
   disabled = false,
 }: StaggeredItemProps) {
   const opacity = useSharedValue(disabled ? 1 : 0);
-  const translateY = useSharedValue(disabled ? 0 : 16);
-  const scale = useSharedValue(disabled ? 1 : 0.96);
+  const translateY = useSharedValue(disabled ? 0 : 34);
+  const scale = useSharedValue(disabled ? 1 : 0.92);
 
   useEffect(() => {
     if (disabled) {
@@ -42,8 +43,8 @@ export function StaggeredItem({
     }
     const delay = Math.min(index, MAX_STAGGER_INDEX) * STAGGER_MS;
     opacity.value = 0;
-    translateY.value = 16;
-    scale.value = 0.96;
+    translateY.value = 34;
+    scale.value = 0.92;
     opacity.value = withDelay(delay, withSpring(1, SPRING));
     translateY.value = withDelay(delay, withSpring(0, SPRING));
     scale.value = withDelay(delay, withSpring(1, SPRING));

@@ -1,5 +1,5 @@
 /**
- * Shared StyleSheet for all admin screens — "Cheerful Encouragement" design system.
+ * Shared StyleSheet for all admin screens — "Plush" design system.
  * Bypasses NativeWind className to ensure reliable web rendering.
  */
 import { StyleSheet, Platform } from 'react-native';
@@ -49,12 +49,7 @@ export const AS = StyleSheet.create({
   // ── Header bar ───────────────────────────────────────────────────────────
   // Usage: <View style={AS.header}><View style={[AS.headerInner, pageContent]}>…</View></View>
   header: {
-    backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-  },
-  headerShadow: {
-    ...shadow('#000', 1, 4, 0.06, 2),
+    backgroundColor: Colors.lilac,
   },
   headerDesktop: {
     alignItems: 'center',
@@ -71,11 +66,11 @@ export const AS = StyleSheet.create({
   headerLeft: { flexDirection: HEADER_ROW, alignItems: 'center', gap: 12, flexShrink: 1 },
   backBtn: {
     width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: Colors.primaryLight,
+    backgroundColor: Colors.card,
   },
   headerTitle: {
-    fontSize: 17, fontWeight: '700', color: Colors.primaryDark,
-    fontFamily: 'Baloo2_700Bold', writingDirection: 'rtl',
+    fontSize: 21, fontWeight: '700', color: Colors.primaryDark,
+    fontFamily: 'Fredoka_700Bold', writingDirection: 'rtl',
   } as any,
 
   // ── Primary action button (header "+") ───────────────────────────────────
@@ -92,7 +87,7 @@ export const AS = StyleSheet.create({
     paddingHorizontal: 0,
     justifyContent: 'center',
   },
-  addBtnText: { color: Colors.primaryDark, fontWeight: '700', fontSize: 14, fontFamily: 'Baloo2_700Bold' } as any,
+  addBtnText: { color: Colors.primaryDark, fontWeight: '700', fontSize: 14, fontFamily: 'Fredoka_700Bold' } as any,
 
   // ── List ──────────────────────────────────────────────────────────────────
   list: { flex: 1 },
@@ -102,19 +97,19 @@ export const AS = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(212,197,171,0.4)',    // very subtle warm border
+    borderColor: 'rgba(217,194,232,0.4)',  
     paddingHorizontal: 16, paddingVertical: 12,
     marginBottom: 8,
-    ...shadow('#785900', 0, 8, 0.05, 12),   // soft warm shadow
+    ...shadow(Colors.brandDeep, 0, 8, 0.05, 12),
     flexDirection: HEBREW_ROW, alignItems: 'center', justifyContent: 'space-between',
   },
   rowLeft:  { flex: 1, marginLeft: 12 },
   rowTitle: {
-    fontSize: 15, fontWeight: '700', color: Colors.text,
-    textAlign: 'right', fontFamily: 'Baloo2_700Bold', writingDirection: 'rtl',
+    fontSize: 17, fontWeight: '700', color: Colors.text,
+    textAlign: 'right', fontFamily: 'Fredoka_700Bold', writingDirection: 'rtl',
   } as any,
   rowSub: {
-    fontSize: 12, color: Colors.muted, textAlign: 'right', marginTop: 2, writingDirection: 'rtl',
+    fontSize: 14, color: Colors.muted, textAlign: 'right', marginTop: 2, writingDirection: 'rtl',
   } as any,
   rowMeta:    { flexDirection: HEBREW_ROW, gap: 8, marginTop: 2 },
   rowActions: { flexDirection: HEBREW_ROW, gap: 6 },
@@ -137,14 +132,14 @@ export const AS = StyleSheet.create({
   },
   rowAvatarText: {
     fontSize: 17, fontWeight: '700', color: Colors.primaryDark,
-    fontFamily: 'Baloo2_700Bold', textAlign: 'center',
+    fontFamily: 'Fredoka_700Bold', textAlign: 'center',
   } as any,
 
   // ── Tactile icon buttons ─────────────────────────────────────────────────
   // Use with <TactileIconBtn style={AS.iconBtn}> for the 3D press effect
   iconBtn: {
     width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: '#f5ede2',
+    backgroundColor: Colors.surface,
   },
   iconBtnSecondary: {
     width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center',
@@ -173,7 +168,7 @@ export const AS = StyleSheet.create({
   },
   emptyTitle: {
     color: Colors.muted, fontWeight: '700', fontSize: 16, textAlign: 'center',
-    fontFamily: 'Baloo2_700Bold', writingDirection: 'rtl',
+    fontFamily: 'Fredoka_700Bold', writingDirection: 'rtl',
   } as any,
   emptyHint: {
     color: Colors.outline, fontSize: 13, textAlign: 'center', marginTop: 4, writingDirection: 'rtl',
@@ -194,7 +189,7 @@ export const AS = StyleSheet.create({
   sheetTitle: {
     fontSize: 17, fontWeight: '700', color: Colors.primaryDark,
     textAlign: 'right', marginBottom: 20,
-    fontFamily: 'Baloo2_700Bold', writingDirection: 'rtl',
+    fontFamily: 'Fredoka_700Bold', writingDirection: 'rtl',
   } as any,
 
   // ── Form fields ───────────────────────────────────────────────────────────
@@ -209,18 +204,18 @@ export const AS = StyleSheet.create({
 
   // Pill-shaped inputs to match Stitch design
   input: {
-    backgroundColor: '#f4ece7',         // surface-container warm
+    backgroundColor: Colors.surface,         // surface-container warm
     borderWidth: 2,
-    borderColor: '#e9e1db',             // surface-variant warm
+    borderColor: Colors.border,             // surface-variant warm
     borderRadius: 999,                  // pill
     paddingHorizontal: 18, paddingVertical: 14,
     color: Colors.text, fontSize: 16, textAlign: 'right',
     marginBottom: 16, writingDirection: 'rtl',
   } as any,
   inputSmall: {
-    backgroundColor: '#f4ece7',
+    backgroundColor: Colors.surface,
     borderWidth: 2,
-    borderColor: '#e9e1db',
+    borderColor: Colors.border,
     borderRadius: 999,
     paddingHorizontal: 18, paddingVertical: 14,
     color: Colors.text, fontSize: 16, textAlign: 'right',
@@ -229,7 +224,7 @@ export const AS = StyleSheet.create({
   inputFocused: {
     borderColor: Colors.primary,
     ...(Platform.OS === 'web'
-      ? ({ boxShadow: '0 0 0 4px rgba(255,193,7,0.2)' } as any)
+      ? ({ boxShadow: '0 0 0 4px rgba(138,53,186,0.2)' } as any)
       : {}),
   },
 
@@ -245,21 +240,21 @@ export const AS = StyleSheet.create({
     flex: 1, paddingVertical: 16,
     borderRadius: 16,
     alignItems: 'center', justifyContent: 'center',
-    backgroundColor: '#ffe082',
+    backgroundColor: Colors.primaryDisabled,
   },
   saveBtnText: {
     color: Colors.primaryDark, fontWeight: '700', fontSize: 16,
-    fontFamily: 'Baloo2_700Bold', textAlign: 'center',
+    fontFamily: 'Fredoka_700Bold', textAlign: 'center',
   } as any,
   cancelBtn: {
     flex: 1, paddingVertical: 16,
     borderRadius: 16,
     alignItems: 'center', justifyContent: 'center',
-    backgroundColor: '#f5ede2',
+    backgroundColor: Colors.surface,
   },
   cancelBtnText: {
     color: Colors.muted, fontWeight: '700', fontSize: 16,
-    fontFamily: 'Baloo2_700Bold', textAlign: 'center',
+    fontFamily: 'Fredoka_700Bold', textAlign: 'center',
   } as any,
 });
 
