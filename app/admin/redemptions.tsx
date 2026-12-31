@@ -10,9 +10,9 @@ import {
   ActivityIndicator,
   
   ScrollView,
-  Alert,
   StyleSheet,
 } from 'react-native';
+import { Alert } from '@/lib/alert';
 import { Text, TextInput } from '@/components/Text';
 import AdminSheet from '@/components/AdminSheet';
 import { DismissiblePromoBanner } from '@/components/DismissiblePromoBanner';

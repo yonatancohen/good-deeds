@@ -7,11 +7,11 @@ import {
   ActivityIndicator,
   
   ScrollView,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
 } from 'react-native';
+import { Alert } from '@/lib/alert';
 import { Text, TextInput } from '@/components/Text';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -99,7 +99,6 @@ export default function AdminSettingsScreen() {
   const [teacherPassword, setTeacherPassword] = useState('');
   const [teacherPasswordSet, setTeacherPasswordSet] = useState<boolean | null>(null);
   const [savingPassword, setSavingPassword] = useState(false);
-  // Shown inline: Alert does nothing on web.
   const [passwordNote, setPasswordNote] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {

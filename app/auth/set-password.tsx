@@ -4,12 +4,12 @@ import {
   View,
   Image,
   Platform,
-  Alert,
   StyleSheet,
   ActivityIndicator,
   KeyboardAvoidingView,
   ScrollView,
 } from 'react-native';
+import { Alert } from '@/lib/alert';
 import { Text, TextInput } from '@/components/Text';
 import { useRouter } from 'expo-router';
 import { Lock, TriangleAlert, UserRound } from 'lucide-react-native';

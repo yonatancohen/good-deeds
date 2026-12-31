@@ -4,9 +4,9 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   ScrollView,
-  Alert,
   StyleSheet,
 } from 'react-native';
+import { Alert } from '@/lib/alert';
 import { Text } from '@/components/Text';
 import { useTranslation } from 'react-i18next';
 import '@/lib/i18n';

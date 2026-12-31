@@ -15,10 +15,10 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   FlatList,
-  Alert,
   Platform,
   StyleSheet,
 } from 'react-native';
+import { Alert } from '@/lib/alert';
 import Animated, { FadeInDown, FadeOut } from 'react-native-reanimated';
 import { Text, TextInput } from '@/components/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';

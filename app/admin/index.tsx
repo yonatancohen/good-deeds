@@ -1,8 +1,9 @@
 import React, { useCallback, useState, useEffect, useRef, useLayoutEffect } from 'react';
 import {
   View, TouchableOpacity, ScrollView,
-  Platform, StyleSheet, Image, ActivityIndicator, Alert,
+  Platform, StyleSheet, Image, ActivityIndicator,
 } from 'react-native';
+import { Alert } from '@/lib/alert';
 import { Text } from '@/components/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';

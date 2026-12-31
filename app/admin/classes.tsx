@@ -2,8 +2,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   View, TouchableOpacity, ActivityIndicator,
-   ScrollView, Alert, StyleSheet,
+   ScrollView, StyleSheet,
 } from 'react-native';
+import { Alert } from '@/lib/alert';
 import { Text, TextInput } from '@/components/Text';
 import { confirmAction } from '@/lib/confirm';
 import AdminSheet from '@/components/AdminSheet';

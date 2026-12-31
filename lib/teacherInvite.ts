@@ -6,6 +6,8 @@ export type InviteTeacherResult =
   | {
       ok: true;
       emailSent: boolean;
+      /** Only when the school password was used: whether it was applied. */
+      passwordReady?: boolean;
       message: string;
       adminHint?: string;
       rateLimited?: boolean;
@@ -238,6 +240,7 @@ export async function inviteTeacher(params: {
       return {
         ok: true,
         emailSent: false,
+        passwordReady: false,
         message:
           `המורה ${displayName} נוסף, אך סיסמת ברירת המחדל לא הוגדרה:\n${reset.message}\n\nנסו שוב מכפתור איפוס הסיסמה ליד המורה.`,
       };
@@ -245,6 +248,7 @@ export async function inviteTeacher(params: {
     return {
       ok: true,
       emailSent: false,
+      passwordReady: true,
       message:
         `המורה ${displayName} נוסף.\n\nהמורה יכול להיכנס עם האימייל וסיסמת בית הספר.\n\nלשליחת קישור לאיפוס סיסמה — לחצו על אייקון המייל ליד המורה (אפשר לשלוח שוב בכל עת).`,
     };

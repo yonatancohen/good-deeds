@@ -11,9 +11,9 @@ import {
   ActivityIndicator,
   
   ScrollView,
-  Alert,
   StyleSheet,
 } from 'react-native';
+import { Alert } from '@/lib/alert';
 import { Text, TextInput } from '@/components/Text';
 import AdminSheet from '@/components/AdminSheet';
 import { useRouter } from 'expo-router';
@@ -278,9 +278,11 @@ export default function AdminTeachersScreen() {
 
       const title = result.rateLimited
         ? '⚠️ המורה נוסף — מגבלת מיילים'
-        : result.emailSent
+        : result.emailSent || result.passwordReady
           ? '✅ המורה נוסף'
-          : '⚠️ המורה נוסף — בעיה במייל';
+          : result.passwordReady === false
+            ? '⚠️ המורה נוסף — בעיה בסיסמה'
+            : '⚠️ המורה נוסף — בעיה במייל';
       Alert.alert(
         title,
         result.adminHint ? `${result.message}\n\n${result.adminHint}` : result.message,
@@ -341,6 +343,7 @@ export default function AdminTeachersScreen() {
     let created = 0;
     const errors: string[] = [];
     let hitRateLimit = false;
+    let anyEmailSent = false;
 
     for (const teacher of toCreate) {
       const result = await inviteTeacher({
@@ -355,13 +358,15 @@ export default function AdminTeachersScreen() {
         }
         continue;
       }
-      if (!result.emailSent) {
-        errors.push(`${teacher.email}: נוסף ללא מייל — ${result.message}`);
+      if (!result.emailSent && !result.passwordReady) {
+        const problem = result.passwordReady === false ? 'נוסף ללא סיסמה' : 'נוסף ללא מייל';
+        errors.push(`${teacher.email}: ${problem} — ${result.message}`);
         if (result.rateLimited) {
           hitRateLimit = true;
           break;
         }
       }
+      if (result.emailSent) anyEmailSent = true;
       created++;
     }
 
@@ -380,7 +385,9 @@ export default function AdminTeachersScreen() {
       const emailNote =
         errors.length > 0
           ? `\n\nשימו לב: ${errors.length} שורות עם בעיות (כולל מייל שלא נשלח).`
-          : '\n\nאם מייל לא מגיע — בדקו ספאם והגדרות Supabase (ראו DEPLOY.md).';
+          : !anyEmailSent
+            ? '\n\nהם יכולים להיכנס עם האימייל וסיסמת בית הספר.'
+            : '\n\nאם מייל לא מגיע — בדקו ספאם והגדרות Supabase (ראו DEPLOY.md).';
       Alert.alert('✅', `${created} מורים נוספו.${emailNote}`);
       loadData();
     }
@@ -849,7 +856,7 @@ export default function AdminTeachersScreen() {
                     {csvImporting
                       ? <ActivityIndicator color={Colors.primaryDark} />
                       : <Text style={AS.saveBtnText}>
-                          {newCount > 0 ? `ייבא ${newCount} מורים ושלח מייל` : 'אין מורים חדשים'}
+                          {newCount > 0 ? `ייבא ${newCount} מורים${hasDefaultPassword ? '' : ' ושלח מייל'}` : 'אין מורים חדשים'}
                         </Text>}
                   </TouchableOpacity>
                   <TouchableOpacity onPress={() => setCsvVisible(false)} style={[AS.cancelBtn, webPointer]} accessibilityRole="button" accessibilityLabel="ביטול">

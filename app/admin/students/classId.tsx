@@ -5,9 +5,9 @@ import {
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
-  Alert,
   StyleSheet,
 } from 'react-native';
+import { Alert } from '@/lib/alert';
 import { Text, TextInput } from '@/components/Text';
 import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { ChevronRight, UserPlus, Upload, Plus, Trash2 } from 'lucide-react-native';
