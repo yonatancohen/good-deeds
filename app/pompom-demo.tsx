@@ -5,13 +5,13 @@
  */
 import React, { useState } from 'react';
 import {
-  SafeAreaView, View, Text, TouchableOpacity,
-  TextInput, StyleSheet, Platform,
+  SafeAreaView, View, TouchableOpacity, StyleSheet, Platform,
 } from 'react-native';
-import { PomPomJar } from '@/components/PomPomJarAnimated';
+import { Text, TextInput } from '@/components/Text';
+import { PompomJar } from '@/components/PomPomJar';
 import { Colors } from '@/components/ui';
 
-const GOAL = 100;
+const GOAL = 50;
 const ptr  = Platform.OS === 'web' ? ({ cursor: 'pointer' } as any) : {};
 
 export default function PomPomDemoScreen() {
@@ -31,9 +31,9 @@ export default function PomPomDemoScreen() {
   return (
     <SafeAreaView style={S.screen}>
 
-      <Text style={S.heading}>🫙 בדיקת צנצנת פונפונים</Text>
+      <Text style={S.heading}>בדיקת צנצנת פונפונים</Text>
 
-      <PomPomJar current={current} goal={GOAL} />
+      <PompomJar value={current} max={GOAL} size="lg" />
 
       {/* ± quick buttons */}
       <View style={S.btnRow}>

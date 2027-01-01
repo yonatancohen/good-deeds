@@ -32,7 +32,7 @@ export function DepthShell({
   liftStyle,
 }: DepthShellProps) {
   const sinkY = pressed ? Math.max(depth - 1, 0) : 0;
-  const hoverY = Platform.OS === 'web' && hovered && !pressed ? -4 : 0;
+  const hoverY = Platform.OS === 'web' && hovered && !pressed ? -3 : 0;
   const outerBase: ViewStyle = flat
     ? { marginBottom: 0 }
     : Platform.OS === 'web'
@@ -41,12 +41,12 @@ export function DepthShell({
 
   if (Platform.OS === 'web') {
     return (
-      <View style={[outerBase, flat ? null : { paddingBottom: 6 }, outerStyle]}>
+      <View style={[outerBase, flat ? null : { paddingBottom: depth + 1 }, outerStyle]}>
         <View
           style={[
             { borderRadius },
             liftStyle,
-            cardDepthStyle(pressed, hovered),
+            cardDepthStyle(pressed, hovered, depth, color),
             { transform: [{ translateY: sinkY + hoverY }] },
           ]}
         >

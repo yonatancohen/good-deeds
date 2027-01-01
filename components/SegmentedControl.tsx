@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Platform } from 'react-native';
+import { Text } from '@/components/Text';
 import { Colors } from '@/components/ui';
 import { HEBREW_ROW } from '@/lib/rtlLayout';
 import { shadow } from '@/lib/shadow';
@@ -57,7 +58,7 @@ export function SegmentedControl<T extends string>({
 const S = StyleSheet.create({
   row: {
     flexDirection: HEBREW_ROW,
-    backgroundColor: '#f5ede2',
+    backgroundColor: Colors.surface,
     borderRadius: 999,
     padding: 4,
   },
@@ -72,12 +73,12 @@ const S = StyleSheet.create({
   },
   tabActive: {
     backgroundColor: '#fff',
-    ...shadow('#785900', 1, 4, 0.1, 2),
+    ...shadow(Colors.brandDeep, 1, 4, 0.1, 2),
   },
   tabText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '600',
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
     textAlign: 'center',
     writingDirection: 'rtl',
   } as any,

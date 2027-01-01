@@ -1,14 +1,13 @@
-import { supabase } from '@/lib/supabase';
+import { createSignUpClient, supabase } from '@/lib/supabase';
 import { getSetPasswordRedirectUrl } from '@/lib/authRedirect';
-import {
-  getTeacherInvitePassword,
-  usesTeacherDefaultPassword,
-} from '@/lib/teacherDefaultPassword';
+import { hasTeacherDefaultPassword, resetTeacherPassword } from '@/lib/teacherPassword';
 
 export type InviteTeacherResult =
   | {
       ok: true;
       emailSent: boolean;
+      /** Only when the school password was used: whether it was applied. */
+      passwordReady?: boolean;
       message: string;
       adminHint?: string;
       rateLimited?: boolean;
@@ -143,7 +142,6 @@ export async function inviteTeacher(params: {
   const normalized = params.email.trim().toLowerCase();
   const displayName = params.displayName.trim();
   const redirectTo = getSetPasswordRedirectUrl();
-  const invitePassword = getTeacherInvitePassword();
 
   // Re-invite: auth user already exists — restore without signUp (faster, no extra auth emails).
   const { data: existingAuthId, error: ensureError } = await supabase.rpc('admin_ensure_teacher', {
@@ -157,9 +155,18 @@ export async function inviteTeacher(params: {
     return recoverExistingTeacherInvite({ email: normalized, displayName, linked: true });
   }
 
-  const { data: authData, error: authError } = await supabase.auth.signUp({
+  const defaultPassword = await hasTeacherDefaultPassword();
+  if (!defaultPassword.ok) {
+    return { ok: false, teacherCreated: false, message: defaultPassword.message };
+  }
+  const { data: oneTimePassword, error: passwordError } = await supabase.rpc('admin_random_password');
+  if (passwordError || !oneTimePassword) {
+    return { ok: false, teacherCreated: false, message: passwordError?.message ?? 'יצירת החשבון נכשלה' };
+  }
+
+  const { data: authData, error: authError } = await createSignUpClient().auth.signUp({
     email: normalized,
-    password: invitePassword,
+    password: oneTimePassword,
     options: {
       data: { display_name: displayName },
       emailRedirectTo: redirectTo,
@@ -226,30 +233,24 @@ export async function inviteTeacher(params: {
     };
   }
 
-  const needsEmailConfirmation = !!authData.user && !authData.session;
-
-  if (needsEmailConfirmation) {
-    const pwdHint = usesTeacherDefaultPassword()
-      ? '\n\nאחרי האימות: כניסה עם סיסמת בית הספר הקבועה.'
-      : '';
-    return {
-      ok: true,
-      emailSent: true,
-      message:
-        `המורה ${displayName} נוסף.\n\nנשלח מייל אימות ל-${normalized}. אחרי לחיצה על הקישור במייל, המורה יוכל להיכנס עם סיסמת בית הספר הקבועה.${pwdHint}\n\nאם לא מגיע מייל — בדקו תיקיית דואר זבל, והגדירו SMTP מותאם ב-Supabase.`,
-      adminHint:
-        'ב-Supabase מופעל "Confirm email". לכיבוי (מומלץ): Authentication → Providers → Email → כבו Confirm email. לשליחה חוזרת של קישור — אייקון המייל ליד המורה.',
-    };
-  }
-
-  if (usesTeacherDefaultPassword()) {
+  if (defaultPassword.isSet) {
+    // Also confirms the email, so the teacher can sign in right away.
+    const reset = await resetTeacherPassword(newUserId);
+    if (!reset.ok) {
+      return {
+        ok: true,
+        emailSent: false,
+        passwordReady: false,
+        message:
+          `המורה ${displayName} נוסף, אך סיסמת ברירת המחדל לא הוגדרה:\n${reset.message}\n\nנסו שוב מכפתור איפוס הסיסמה ליד המורה.`,
+      };
+    }
     return {
       ok: true,
       emailSent: false,
+      passwordReady: true,
       message:
-        `המורה ${displayName} נוסף.\n\nהמורה יכול להיכנס עם האימייל וסיסמת בית הספר הקבועה.\n\nלשליחת קישור לאיפוס סיסמה — לחצו על אייקון המייל ליד המורה (אפשר לשלוח שוב בכל עת).`,
-      adminHint:
-        'מומלץ לכבות "Confirm email" ב-Supabase (Authentication → Providers → Email) כדי למנוע מייל אימות שנחסם כדואר זבל.',
+        `המורה ${displayName} נוסף.\n\nהמורה יכול להיכנס עם האימייל וסיסמת בית הספר.\n\nלשליחת קישור לאיפוס סיסמה — לחצו על אייקון המייל ליד המורה (אפשר לשלוח שוב בכל עת).`,
     };
   }
 
@@ -275,32 +276,4 @@ export async function inviteTeacher(params: {
     adminHint:
       `קישור ההגדרה חייב להיות מאושר: ${redirectTo}`,
   };
-}
-
-/** Reset every active teacher (not admin) to the school default password. */
-export async function resetAllTeacherPasswords(
-  password: string = getTeacherInvitePassword(),
-): Promise<{ ok: true; count: number } | { ok: false; message: string }> {
-  const { data, error } = await supabase.rpc('admin_reset_teacher_passwords', {
-    p_password: password,
-  });
-  if (error) {
-    return { ok: false, message: error.message };
-  }
-  return { ok: true, count: typeof data === 'number' ? data : 0 };
-}
-
-/** Reset one teacher to the school default password. */
-export async function resetTeacherPassword(
-  userId: string,
-  password: string = getTeacherInvitePassword(),
-): Promise<{ ok: true } | { ok: false; message: string }> {
-  const { error } = await supabase.rpc('admin_reset_teacher_password', {
-    p_user_id: userId,
-    p_password: password,
-  });
-  if (error) {
-    return { ok: false, message: error.message };
-  }
-  return { ok: true };
 }

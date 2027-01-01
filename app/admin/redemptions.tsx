@@ -6,15 +6,14 @@ import { Colors, TactileIconBtn, AddBtn } from '@/components/ui';
 import { AS, webPointer, useAdminLayout } from '@/lib/adminStyles';
 import {
   View,
-  Text,
-  TextInput,
   TouchableOpacity,
   ActivityIndicator,
   
   ScrollView,
-  Alert,
   StyleSheet,
 } from 'react-native';
+import { Alert } from '@/lib/alert';
+import { Text, TextInput } from '@/components/Text';
 import AdminSheet from '@/components/AdminSheet';
 import { DismissiblePromoBanner } from '@/components/DismissiblePromoBanner';
 import { PROMO_IDS } from '@/lib/promoDismiss';
@@ -42,36 +41,36 @@ type RedemptionRound = Tables<'redemption_rounds'> & {
 const S = StyleSheet.create({
   redemptionRow: {
     backgroundColor: '#fff', borderRadius: 20, paddingHorizontal: 16, paddingVertical: 16,
-    marginBottom: 12, borderWidth: 1, borderColor: '#f1f5f9',
+    marginBottom: 12, borderWidth: 1, borderColor: Colors.surface,
   },
   redemptionTop: { flexDirection: HEBREW_ROW, alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
   redemptionClass: { fontSize: 15, fontWeight: '700', color: Colors.text, writingDirection: 'rtl' } as any,
-  redemptionDate: { color: '#94a3b8', fontSize: 12 } as any,
-  redemptionGift: { color: '#64748b', fontSize: 13, textAlign: 'right', marginBottom: 4, writingDirection: 'rtl' } as any,
-  redemptionGiftName: { fontWeight: '600', color: '#334155' },
-  redemptionNote: { color: '#94a3b8', fontSize: 12, textAlign: 'right', writingDirection: 'rtl' } as any,
-  redemptionTime: { color: '#cbd5e1', fontSize: 11, textAlign: 'right', marginTop: 4, writingDirection: 'rtl' } as any,
+  redemptionDate: { color: Colors.outline, fontSize: 12 } as any,
+  redemptionGift: { color: Colors.outline, fontSize: 13, textAlign: 'right', marginBottom: 4, writingDirection: 'rtl' } as any,
+  redemptionGiftName: { fontWeight: '600', color: Colors.text },
+  redemptionNote: { color: Colors.outline, fontSize: 12, textAlign: 'right', writingDirection: 'rtl' } as any,
+  redemptionTime: { color: Colors.outline, fontSize: 11, textAlign: 'right', marginTop: 4, writingDirection: 'rtl' } as any,
   addBtn: {
     backgroundColor: Colors.success, borderRadius: 12, height: 44,
     paddingHorizontal: 16, flexDirection: HEBREW_ROW, alignItems: 'center', gap: 6,
   },
   addBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 } as any,
   sectionLabel: {
-    color: '#334155', fontWeight: '600', fontSize: 14, textAlign: 'right', marginBottom: 4, writingDirection: 'rtl',
+    color: Colors.text, fontWeight: '600', fontSize: 14, textAlign: 'right', marginBottom: 4, writingDirection: 'rtl',
   } as any,
   sectionHint: {
-    color: '#94a3b8', fontSize: 12, textAlign: 'right', marginBottom: 8, writingDirection: 'rtl',
+    color: Colors.outline, fontSize: 12, textAlign: 'right', marginBottom: 8, writingDirection: 'rtl',
   } as any,
   pillRow: {
     flexDirection: HEBREW_ROW, flexWrap: 'wrap', gap: 8, marginBottom: 16,
   },
   noGiftsBanner: {
     flexDirection: HEBREW_ROW, alignItems: 'center', gap: 10,
-    backgroundColor: '#FEF3C7', borderWidth: 1, borderColor: '#FCD34D',
+    backgroundColor: Colors.warningSurface, borderWidth: 1, borderColor: Colors.primary,
     borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 16,
   },
   noGiftsText: {
-    flex: 1, color: '#92400E', fontSize: 13, textAlign: 'right', writingDirection: 'rtl',
+    flex: 1, color: Colors.warning, fontSize: 13, textAlign: 'right', writingDirection: 'rtl',
   } as any,
   pill: {
     paddingHorizontal: 16, paddingVertical: 12,
@@ -81,7 +80,7 @@ const S = StyleSheet.create({
   pillActiveGift:    { backgroundColor: Colors.primary, borderColor: Colors.primary },
   pillInactive:      { backgroundColor: '#fff', borderColor: Colors.border },
   pillTextActive:    { color: Colors.primaryDark, fontWeight: '600', fontSize: 14 } as any,
-  pillTextInactive:  { color: '#334155', fontWeight: '600', fontSize: 14 } as any,
+  pillTextInactive:  { color: Colors.text, fontWeight: '600', fontSize: 14 } as any,
   pillNone:          { backgroundColor: Colors.muted, borderColor: Colors.muted },
   noteInput: {
     backgroundColor: Colors.bg, borderWidth: 1, borderColor: Colors.border,
@@ -89,13 +88,13 @@ const S = StyleSheet.create({
     color: Colors.text, fontSize: 14, textAlign: 'right', marginBottom: 20, writingDirection: 'rtl',
   } as any,
   yearHeader: {
-    fontSize: 13, fontWeight: '700', color: Colors.primary,
+    fontSize: 13, fontWeight: '700', color: Colors.brand,
     textAlign: 'right', writingDirection: 'rtl',
     marginBottom: 4, marginTop: 8, paddingHorizontal: 4,
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
   } as any,
   yearCount: {
-    fontSize: 11, color: '#94a3b8', textAlign: 'right', writingDirection: 'rtl',
+    fontSize: 11, color: Colors.outline, textAlign: 'right', writingDirection: 'rtl',
     paddingHorizontal: 4, marginBottom: 8,
   } as any,
   filterRow: {
@@ -110,20 +109,20 @@ const S = StyleSheet.create({
   statusBadge: {
     borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3,
   },
-  statusFulfilled: { backgroundColor: '#D1FAE5' },
-  statusPending: { backgroundColor: '#FFEDD5' },
+  statusFulfilled: { backgroundColor: Colors.successSurface },
+  statusPending: { backgroundColor: Colors.warningSurface },
   statusText: { fontSize: 11, fontWeight: '700', writingDirection: 'rtl' } as any,
   fulfillRow: {
     flexDirection: HEBREW_ROW, alignItems: 'center', gap: 8, marginTop: 10,
-    paddingTop: 10, borderTopWidth: 1, borderTopColor: '#f1f5f9',
+    paddingTop: 10, borderTopWidth: 1, borderTopColor: Colors.surface,
   },
   fulfillBtn: {
     flexDirection: HEBREW_ROW, alignItems: 'center', gap: 6,
     paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10,
     borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.bg,
   },
-  fulfillBtnDone: { backgroundColor: '#ECFDF5', borderColor: '#6EE7B7' },
-  fulfillBtnText: { fontSize: 13, fontWeight: '600', color: '#334155', writingDirection: 'rtl' } as any,
+  fulfillBtnDone: { backgroundColor: Colors.successSurface, borderColor: Colors.successLight },
+  fulfillBtnText: { fontSize: 13, fontWeight: '600', color: Colors.text, writingDirection: 'rtl' } as any,
 });
 
 type FulfillFilter = 'unfulfilled' | 'fulfilled' | 'all';
@@ -262,7 +261,7 @@ export default function AdminRedemptionsScreen() {
       </View>
 
       {loading ? (
-        <ActivityIndicator size="large" color={Colors.primary} style={{ marginTop: 48 }} accessibilityLabel="טוען" />
+        <ActivityIndicator size="large" color={Colors.brand} style={{ marginTop: 48 }} accessibilityLabel="טוען" />
       ) : (
         <ScrollView style={AS.list} contentContainerStyle={listPad}>
           <View style={pageContent}>
@@ -290,7 +289,7 @@ export default function AdminRedemptionsScreen() {
                     accessibilityState={{ selected: active }}
                     accessibilityLabel={label}
                   >
-                    <Text style={[S.filterChipText, { color: active ? '#fff' : '#334155' }]}>{label}</Text>
+                    <Text style={[S.filterChipText, { color: active ? Colors.primaryDark : Colors.text }]}>{label}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -298,7 +297,7 @@ export default function AdminRedemptionsScreen() {
 
             {filteredRedemptions.length === 0 ? (
               <View style={AS.emptyWrap}>
-                <View style={[AS.emptyIcon, { backgroundColor: '#FFEDD5' }]}><Trophy size={28} color={Colors.accent} /></View>
+                <View style={[AS.emptyIcon, { backgroundColor: Colors.warningSurface }]}><Trophy size={28} color={Colors.accent} /></View>
                 <Text style={AS.emptyTitle}>
                   {redemptions.length === 0 ? 'אין מתנות לכיתה עדיין' : 'אין רשומות בפילטר זה'}
                 </Text>
@@ -320,10 +319,10 @@ export default function AdminRedemptionsScreen() {
                       accessibilityLabel={`מתנה לכיתה ${r.classes?.name ?? ''}, ${moment(r.redeemed_at).format('DD/MM/YY')}`}
                     >
                       <View style={S.redemptionTop}>
-                        <View style={{ flex: 1, alignItems: 'flex-end' }}>
+                        <View style={{ flex: 1, alignItems: 'flex-start' }}>
                           <Text style={S.redemptionClass}>כיתה {r.classes?.name ?? '—'}</Text>
                           <View style={[S.statusBadge, r.fulfilled ? S.statusFulfilled : S.statusPending, { marginTop: 6 }]}>
-                            <Text style={[S.statusText, { color: r.fulfilled ? '#065f46' : '#9A3412' }]}>
+                            <Text style={[S.statusText, { color: r.fulfilled ? Colors.success : Colors.warning }]}>
                               {r.fulfilled ? 'מומש' : 'ממתין'}
                             </Text>
                           </View>
@@ -338,8 +337,8 @@ export default function AdminRedemptionsScreen() {
                             style={[AS.iconBtnDanger, { width: 34, height: 34, borderRadius: 10 }, webPointer]}
                           >
                             {deletingId === r.id
-                              ? <ActivityIndicator size="small" color="#ef4444" />
-                              : <Trash2 size={15} color="#ef4444" />}
+                              ? <ActivityIndicator size="small" color={Colors.danger} />
+                              : <Trash2 size={15} color={Colors.danger} />}
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -360,12 +359,12 @@ export default function AdminRedemptionsScreen() {
                           accessibilityLabel={r.fulfilled ? 'בטל סימון מומש' : 'סמן כמומש'}
                         >
                           {togglingId === r.id ? (
-                            <ActivityIndicator size="small" color={Colors.primary} />
+                            <ActivityIndicator size="small" color={Colors.brand} />
                           ) : (
                             <>
                               <View style={{
                                 width: 18, height: 18, borderRadius: 4, borderWidth: 2,
-                                borderColor: r.fulfilled ? Colors.success : '#cbd5e1',
+                                borderColor: r.fulfilled ? Colors.success : Colors.border,
                                 backgroundColor: r.fulfilled ? Colors.success : 'transparent',
                                 alignItems: 'center', justifyContent: 'center',
                               }}>
@@ -402,7 +401,7 @@ export default function AdminRedemptionsScreen() {
                 accessibilityRole="link"
                 accessibilityLabel="עבור לדף כיתות"
               >
-                <AlertTriangle size={18} color="#D97706" />
+                <AlertTriangle size={18} color={Colors.warning} />
                 <Text style={S.noGiftsText}>
                   אין כיתות מוגדרות. לחץ להוסיף כיתה בדף{' '}
                   <Text style={{ fontWeight: '700', textDecorationLine: 'underline' }}>כיתות</Text>
@@ -439,7 +438,7 @@ export default function AdminRedemptionsScreen() {
                 accessibilityRole="link"
                 accessibilityLabel="עבור לדף מתנות לכיתה"
               >
-                <AlertTriangle size={18} color="#D97706" />
+                <AlertTriangle size={18} color={Colors.warning} />
                 <Text style={S.noGiftsText}>
                   אין מתנות פעילות. לחץ להוסיף מתנה בדף{' '}
                   <Text style={{ fontWeight: '700', textDecorationLine: 'underline' }}>מתנות לכיתה</Text>
@@ -472,7 +471,7 @@ export default function AdminRedemptionsScreen() {
               value={note}
               onChangeText={setNote}
               placeholder="לדוגמה: אכלנו פיצה ביחד ב-15.01"
-              placeholderTextColor="#94a3b8"
+              placeholderTextColor={Colors.outline}
               textAlign="right"
               multiline
               numberOfLines={2}

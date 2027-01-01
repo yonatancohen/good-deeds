@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Stack, useRouter } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
 import { ActivityIndicator, Platform, View } from 'react-native';
+import { Colors } from '@/lib/colors';
 
 export default function TeacherLayout() {
   const { session, user, loading } = useAuth();
@@ -16,8 +17,8 @@ export default function TeacherLayout() {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff8f2' }}>
-        <ActivityIndicator size="large" color="#ffc107" accessibilityLabel="טוען" />
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.bg }}>
+        <ActivityIndicator size="large" color={Colors.brand} accessibilityLabel="טוען" />
       </View>
     );
   }
@@ -28,7 +29,7 @@ export default function TeacherLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: '#fff8f2' },
+        contentStyle: { backgroundColor: Colors.bg },
         animation: 'slide_from_right',
         animationDuration: 280,
         gestureEnabled: true,

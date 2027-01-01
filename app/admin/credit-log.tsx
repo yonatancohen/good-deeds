@@ -2,14 +2,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
-  TextInput,
-  Alert,
   StyleSheet,
 } from 'react-native';
+import { Alert } from '@/lib/alert';
+import { Text, TextInput } from '@/components/Text';
 import { useRouter } from 'expo-router';
 import { ChevronDown, ChevronRight, Pencil, Trash2, Check } from 'lucide-react-native';
 import AdminSheet from '@/components/AdminSheet';
@@ -102,7 +101,7 @@ const S = StyleSheet.create({
   teacherRowInactive: { backgroundColor: '#fff', borderColor: Colors.border },
   teacherRowText: { flex: 1, fontWeight: '600', fontSize: 14, textAlign: 'right', writingDirection: 'rtl' } as any,
   teacherRowTextActive: { color: Colors.primaryDark },
-  teacherRowTextInactive: { color: '#334155' },
+  teacherRowTextInactive: { color: Colors.text },
   pickerGradeTitle: {
     fontSize: 13,
     fontWeight: '700',
@@ -118,7 +117,7 @@ const S = StyleSheet.create({
     padding: 14,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: '#f1f5f9',
+    borderColor: Colors.surface,
   },
   logTop: {
     flexDirection: HEBREW_ROW,
@@ -127,9 +126,9 @@ const S = StyleSheet.create({
     marginBottom: 6,
   },
   logClass: { fontSize: 14, fontWeight: '700', color: Colors.text, writingDirection: 'rtl' } as any,
-  logDate: { fontSize: 11, color: '#94a3b8' } as any,
-  logMeta: { fontSize: 13, color: '#64748b', textAlign: 'right', writingDirection: 'rtl' } as any,
-  logNote: { fontSize: 12, color: '#94a3b8', textAlign: 'right', marginTop: 4, writingDirection: 'rtl' } as any,
+  logDate: { fontSize: 11, color: Colors.outline } as any,
+  logMeta: { fontSize: 13, color: Colors.outline, textAlign: 'right', writingDirection: 'rtl' } as any,
+  logNote: { fontSize: 12, color: Colors.outline, textAlign: 'right', marginTop: 4, writingDirection: 'rtl' } as any,
   logActions: { flexDirection: HEBREW_ROW, gap: 8, marginTop: 10 },
   iconBtn: {
     width: 36,
@@ -382,7 +381,7 @@ export default function AdminCreditLogScreen() {
       </View>
 
       {loading ? (
-        <ActivityIndicator size="large" color={Colors.primary} style={{ marginTop: 48 }} />
+        <ActivityIndicator size="large" color={Colors.brand} style={{ marginTop: 48 }} />
       ) : (
         <ScrollView style={AS.list} contentContainerStyle={listPad}>
           <View style={pageContent}>
@@ -417,7 +416,7 @@ export default function AdminCreditLogScreen() {
                   value={dateFrom}
                   onChangeText={setDateFrom}
                   placeholder="מתאריך"
-                  placeholderTextColor="#94a3b8"
+                  placeholderTextColor={Colors.outline}
                   style={[S.dateInput, { flex: 1 }]}
                   textAlign="right"
                 />
@@ -425,7 +424,7 @@ export default function AdminCreditLogScreen() {
                   value={dateTo}
                   onChangeText={setDateTo}
                   placeholder="עד תאריך"
-                  placeholderTextColor="#94a3b8"
+                  placeholderTextColor={Colors.outline}
                   style={[S.dateInput, { flex: 1 }]}
                   textAlign="right"
                 />
@@ -440,7 +439,7 @@ export default function AdminCreditLogScreen() {
               filtered.map((e) => (
                 <View key={`${e.kind}-${e.id}`} style={S.logRow}>
                   <View style={S.logTop}>
-                    <View style={{ flex: 1, alignItems: 'flex-end' }}>
+                    <View style={{ flex: 1, alignItems: 'flex-start' }}>
                       <Text style={S.logClass}>{e.class_name}</Text>
                     </View>
                     <Text style={S.logDate}>{moment(e.created_at).format('DD/MM/YY HH:mm')}</Text>
@@ -489,7 +488,7 @@ export default function AdminCreditLogScreen() {
           value={classSearch}
           onChangeText={setClassSearch}
           placeholder="חיפוש כיתה..."
-          placeholderTextColor="#94a3b8"
+          placeholderTextColor={Colors.outline}
           style={S.searchInput}
           textAlign="right"
           accessibilityLabel="חיפוש כיתה"
@@ -575,7 +574,7 @@ export default function AdminCreditLogScreen() {
           value={teacherSearch}
           onChangeText={setTeacherSearch}
           placeholder="חיפוש מורה..."
-          placeholderTextColor="#94a3b8"
+          placeholderTextColor={Colors.outline}
           style={S.searchInput}
           textAlign="right"
           accessibilityLabel="חיפוש מורה"

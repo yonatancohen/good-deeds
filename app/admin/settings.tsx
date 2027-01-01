@@ -3,24 +3,24 @@ import { ChevronRight } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
-  Text,
-  TextInput,
   TouchableOpacity,
   ActivityIndicator,
   
   ScrollView,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
 } from 'react-native';
+import { Alert } from '@/lib/alert';
+import { Text, TextInput } from '@/components/Text';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import '@/lib/i18n';
 import { supabase } from '@/lib/supabase';
 import { useSettings } from '@/hooks/useSettings';
+import { hasTeacherDefaultPassword, setTeacherDefaultPassword } from '@/lib/teacherPassword';
 import { safeBack } from '@/lib/navigation';
-import { Colors, TactileIconBtn } from '@/components/ui';
+import { Colors, TactileIconBtn, Button } from '@/components/ui';
 import { AS, webPointer, useAdminLayout } from '@/lib/adminStyles';
 
 import { HEBREW_ROW } from '@/lib/rtlLayout';
@@ -80,8 +80,8 @@ const P = StyleSheet.create({
   pillFull: { flex: 1, minWidth: 0, paddingHorizontal: 4 },
   pillOn:  { backgroundColor: Colors.primary, borderColor: Colors.primary },
   pillOff: { backgroundColor: Colors.surface, borderColor: Colors.border },
-  pillText: { fontSize: 15, fontWeight: '700', fontFamily: 'Baloo2_700Bold' } as any,
-  pillTextOn:  { color: '#fff' },
+  pillText: { fontSize: 15, fontWeight: '700', fontFamily: 'Fredoka_700Bold' } as any,
+  pillTextOn:  { color: Colors.primaryDark },
   pillTextOff: { color: Colors.muted },
 });
 
@@ -96,6 +96,27 @@ export default function AdminSettingsScreen() {
   const [currentYear, setCurrentYear] = useState('');
   const [globalGoal,  setGlobalGoal]  = useState('100');
   const [saving, setSaving] = useState(false);
+  const [teacherPassword, setTeacherPassword] = useState('');
+  const [teacherPasswordSet, setTeacherPasswordSet] = useState<boolean | null>(null);
+  const [savingPassword, setSavingPassword] = useState(false);
+  const [passwordNote, setPasswordNote] = useState<{ ok: boolean; text: string } | null>(null);
+
+  useEffect(() => {
+    hasTeacherDefaultPassword().then((res) => { if (res.ok) setTeacherPasswordSet(res.isSet); });
+  }, []);
+
+  async function handleSaveTeacherPassword() {
+    setSavingPassword(true);
+    const res = await setTeacherDefaultPassword(teacherPassword);
+    setSavingPassword(false);
+    if (!res.ok) {
+      setPasswordNote({ ok: false, text: res.message });
+      return;
+    }
+    setTeacherPassword('');
+    setTeacherPasswordSet(true);
+    setPasswordNote({ ok: true, text: 'הסיסמה נשמרה ותחול על מורים חדשים. למורים קיימים: מסך המורים, איפוס סיסמאות.' });
+  }
 
   useEffect(() => {
     if (settings) {
@@ -141,7 +162,7 @@ export default function AdminSettingsScreen() {
   if (loading) {
     return (
       <SafeAreaView style={AS.centered}>
-        <ActivityIndicator size="large" color={Colors.primary} accessibilityLabel="טוען" />
+        <ActivityIndicator size="large" color={Colors.brand} accessibilityLabel="טוען" />
       </SafeAreaView>
     );
   }
@@ -164,7 +185,7 @@ export default function AdminSettingsScreen() {
         <ScrollView style={{ flex: 1 }} contentContainerStyle={listPad} keyboardShouldPersistTaps="handled">
           <View style={pageContent}>
             <View style={{
-              backgroundColor: '#fff', borderRadius: 20, borderWidth: 1, borderColor: '#f1f5f9',
+              backgroundColor: '#fff', borderRadius: 20, borderWidth: 1, borderColor: Colors.surface,
               paddingHorizontal: 16, paddingVertical: 20, gap: 20,
             }}>
               {/* School Name */}
@@ -175,7 +196,7 @@ export default function AdminSettingsScreen() {
                   value={schoolName}
                   onChangeText={setSchoolName}
                   placeholder="בית ספר שלנו"
-                  placeholderTextColor="#94a3b8"
+                  placeholderTextColor={Colors.outline}
                   textAlign="right"
                   style={AS.inputSmall}
                   accessibilityLabel="שדה שם בית הספר"
@@ -202,13 +223,54 @@ export default function AdminSettingsScreen() {
                   value={globalGoal}
                   onChangeText={setGlobalGoal}
                   placeholder="100"
-                  placeholderTextColor="#94a3b8"
+                  placeholderTextColor={Colors.outline}
                   keyboardType="number-pad"
                   textAlign="right"
                   style={AS.inputSmall}
                   accessibilityLabel="מטרת נקודות"
                 />
               </View>
+            </View>
+
+            {/* Teacher default password — saved on its own, never shown back */}
+            <View style={{ backgroundColor: '#fff', borderRadius: 20, padding: 16, marginTop: 16, gap: 12 }}>
+              <View>
+                <Text style={AS.fieldLabel}>סיסמת בית הספר למורים</Text>
+                <Text style={AS.fieldHint}>
+                  {teacherPasswordSet === false
+                    ? 'עוד לא הוגדרה. בלעדיה מורים חדשים מקבלים קישור במייל.'
+                    : 'מורים חדשים נכנסים איתה. לפחות 8 תווים. הסיסמה הקיימת לא מוצגת.'}
+                </Text>
+                <TextInput
+                  value={teacherPassword}
+                  onChangeText={setTeacherPassword}
+                  placeholder={teacherPasswordSet ? 'סיסמה חדשה' : 'בחירת סיסמה'}
+                  placeholderTextColor={Colors.outline}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="off"
+                  textAlign="right"
+                  style={AS.inputSmall}
+                  accessibilityLabel="סיסמת בית הספר למורים"
+                />
+              </View>
+              {passwordNote && (
+                <Text
+                  accessibilityRole="alert"
+                  style={{
+                    color: passwordNote.ok ? Colors.success : Colors.danger,
+                    fontSize: 14, fontWeight: '600', textAlign: 'right', writingDirection: 'rtl',
+                  }}
+                >
+                  {passwordNote.text}
+                </Text>
+              )}
+              <Button
+                label="שמירת סיסמה"
+                onPress={handleSaveTeacherPassword}
+                loading={savingPassword}
+                disabled={teacherPassword.length < 8}
+              />
             </View>
           </View>
         </ScrollView>
@@ -217,7 +279,7 @@ export default function AdminSettingsScreen() {
         <View style={{
           paddingTop: 12, paddingBottom: 16,
           backgroundColor: Colors.bg,
-          borderTopWidth: 1, borderTopColor: '#f1f5f9',
+          borderTopWidth: 1, borderTopColor: Colors.surface,
         }}>
           <View style={pageContent}>
             <View style={AS.sheetBtns}>
@@ -229,7 +291,7 @@ export default function AdminSettingsScreen() {
                 accessibilityLabel="שמור הגדרות"
                 accessibilityState={{ disabled: saving }}
               >
-                {saving ? <ActivityIndicator color="#fff" /> : <Text style={AS.saveBtnText}>{t('save')}</Text>}
+                {saving ? <ActivityIndicator color={Colors.primaryDark} /> : <Text style={AS.saveBtnText}>{t('save')}</Text>}
               </TouchableOpacity>
             </View>
           </View>

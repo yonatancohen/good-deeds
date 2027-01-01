@@ -4,13 +4,21 @@
  */
 import { Colors } from '@/lib/colors';
 
+const PLUM_ON_COLOR = {
+  text: Colors.text,
+  sub: 'rgba(42,11,61,0.72)',
+  track: 'rgba(42,11,61,0.16)',
+  fill: 'rgba(42,11,61,0.7)',
+} as const;
+
+/** Pompom colours, one per grade. All are light enough for plum text. */
 export const CLASS_COLORS = [
-  { bg: Colors.accent,     text: '#ffffff',          sub: 'rgba(255,255,255,0.72)', track: 'rgba(255,255,255,0.28)', fill: 'rgba(255,255,255,0.88)' }, // א
-  { bg: Colors.secondary,  text: '#ffffff',          sub: 'rgba(255,255,255,0.72)', track: 'rgba(255,255,255,0.28)', fill: 'rgba(255,255,255,0.88)' }, // ב
-  { bg: Colors.success,    text: '#ffffff',          sub: 'rgba(255,255,255,0.72)', track: 'rgba(255,255,255,0.28)', fill: 'rgba(255,255,255,0.88)' }, // ג
-  { bg: Colors.primary,    text: Colors.primaryDark, sub: 'rgba(120,89,0,0.65)',    track: 'rgba(120,89,0,0.20)',    fill: 'rgba(120,89,0,0.70)'     }, // ד
-  { bg: Colors.salmon,     text: Colors.primaryDark, sub: 'rgba(120,89,0,0.65)',    track: 'rgba(120,89,0,0.20)',    fill: 'rgba(120,89,0,0.70)'     }, // ה
-  { bg: Colors.peach,      text: Colors.primaryDark, sub: 'rgba(120,89,0,0.65)',    track: 'rgba(120,89,0,0.20)',    fill: 'rgba(120,89,0,0.70)'     }, // ו
+  { bg: '#FF8BA6', ...PLUM_ON_COLOR }, // א
+  { bg: '#6DB6F0', ...PLUM_ON_COLOR }, // ב
+  { bg: '#4FD3B3', ...PLUM_ON_COLOR }, // ג
+  { bg: '#FFC542', ...PLUM_ON_COLOR }, // ד
+  { bg: '#C795E8', ...PLUM_ON_COLOR }, // ה
+  { bg: '#FFA36E', ...PLUM_ON_COLOR }, // ו
 ] as const;
 
 export type ClassColorScheme = (typeof CLASS_COLORS)[number];

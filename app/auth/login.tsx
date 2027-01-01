@@ -2,15 +2,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useState, useEffect } from 'react';
 import {
   View,
-  Text,
-  Image,
-  TextInput,
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   StyleSheet,
 } from 'react-native';
+import { Text, TextInput } from '@/components/Text';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Mail, Lock, ArrowRight, TriangleAlert, CircleCheck } from 'lucide-react-native';
@@ -20,6 +18,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Button, Colors, FormField, Card } from '@/components/ui';
 import { useBreakpoint, PAGE_PAD_X_MOBILE, PAGE_PAD_X_DESKTOP } from '@/lib/responsive';
 import { shadow } from '@/lib/shadow';
+import { PomMascot } from '@/components/PomMascot';
 
 import { HEBREW_ROW } from '@/lib/rtlLayout';
 import { getHomeRouteForRole } from '@/lib/navigation';
@@ -36,77 +35,27 @@ function mapSignInError(message: string): string {
   return message;
 }
 
-// ── Background blob (web: CSS radial gradient; native: tinted circle) ─────────
-function BlobDecoration() {
-  if (Platform.OS !== 'web') return null;
-  return (
-    <>
-      <View style={[S.blob, S.blobTopRight]} />
-      <View style={[S.blob, S.blobBottomLeft]} />
-    </>
-  );
-}
-
 const S = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.bg },
+  screen: { flex: 1, backgroundColor: Colors.brand },
   kvoid:  { flex: 1 },
-  content: { paddingHorizontal: PAGE_PAD_X_MOBILE, paddingTop: 72, paddingBottom: 48 },
-
-  // ── Background blobs (web only) ─────────────────────────────────────────
-  blob: {
-    position: 'absolute',
-    borderRadius: 999,
-    ...(Platform.OS === 'web'
-      ? undefined
-      : { display: 'none' as any }),
-  },
-  blobTopRight: {
-    width: 200, height: 200,
-    top: -60, right: -60,
-    ...(Platform.OS === 'web'
-      ? ({
-          backgroundImage: 'radial-gradient(circle, rgba(255,193,7,0.18) 0%, transparent 70%)',
-        } as any)
-      : {}),
-  },
-  blobBottomLeft: {
-    width: 240, height: 240,
-    bottom: -80, left: -80,
-    ...(Platform.OS === 'web'
-      ? ({
-          backgroundImage: 'radial-gradient(circle, rgba(124,225,123,0.15) 0%, transparent 70%)',
-        } as any)
-      : {}),
-  },
+  content: { paddingHorizontal: PAGE_PAD_X_MOBILE, paddingTop: 36, paddingBottom: 48 },
 
   // ── Logo ──────────────────────────────────────────────────────────────────
-  logoWrap: { alignItems: 'center', marginBottom: 36 },
-  logoShadow: {
-    width: 106, height: 106,
-    borderRadius: 53,
-    alignItems: 'center', justifyContent: 'center',
-    marginBottom: 18,
-    ...shadow(Colors.primary, 10, 24, 0.5, 14),
-  },
-  logoBox: {
-    width: 100, height: 100,
-    borderRadius: 50,
-    overflow: 'hidden',
-  },
+  logoWrap: { alignItems: 'center', marginBottom: 24 },
   appName: {
-    fontSize: 28, fontWeight: '700', color: Colors.primaryDark,
+    fontSize: 38, fontWeight: '700', color: '#fff',
     marginBottom: 6, textAlign: 'center',
-    fontFamily: 'Baloo2_700Bold', writingDirection: 'rtl',
+    fontFamily: 'Fredoka_700Bold', writingDirection: 'rtl',
   } as any,
   appSub: {
-    color: Colors.muted, fontSize: 14, textAlign: 'center',
+    color: '#F3E2FD', fontSize: 17, textAlign: 'center',
     writingDirection: 'rtl',
   } as any,
 
   // ── Tab switcher ──────────────────────────────────────────────────────────
   tabRow: {
     flexDirection: HEBREW_ROW,
-    backgroundColor: '#f5ede2',
+    backgroundColor: Colors.surface,
     borderRadius: 999, padding: 4, marginBottom: 24,
   },
   tab: {
@@ -116,10 +65,10 @@ const S = StyleSheet.create({
   },
   tabActive: {
     backgroundColor: '#fff',
-    ...shadow('#785900', 1, 4, 0.1, 2),
+    ...shadow(Colors.brandDeep, 1, 4, 0.1, 2),
   },
   tabText: {
-    fontSize: 14, fontWeight: '600', fontFamily: 'Baloo2_700Bold',
+    fontSize: 14, fontWeight: '600', fontFamily: 'Fredoka_700Bold',
   } as any,
   tabTextActive:   { color: Colors.primaryDark },
   tabTextInactive: { color: Colors.muted },
@@ -128,9 +77,9 @@ const S = StyleSheet.create({
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#f4ece7',
+    backgroundColor: Colors.surface,
     borderWidth: 2,
-    borderColor: '#e9e1db',
+    borderColor: Colors.border,
     borderRadius: 999,
     paddingLeft: 18,
     paddingRight: 46,
@@ -138,9 +87,9 @@ const S = StyleSheet.create({
   },
   inputRowFocused: {
     borderColor: Colors.primary,
-    backgroundColor: '#fffbf0',
+    backgroundColor: Colors.card,
     ...(Platform.OS === 'web'
-      ? ({ boxShadow: '0 0 0 4px rgba(255,193,7,0.2)' } as any)
+      ? ({ boxShadow: '0 0 0 4px rgba(138,53,186,0.2)' } as any)
       : {}),
   },
   inputText: {
@@ -164,7 +113,7 @@ const S = StyleSheet.create({
   forgotBtn: { alignItems: 'center', marginTop: 16, minHeight: 44, justifyContent: 'center' },
   forgotText: {
     color: Colors.primaryDark, fontSize: 14, fontWeight: '600',
-    fontFamily: 'Baloo2_700Bold', writingDirection: 'rtl',
+    fontFamily: 'Fredoka_700Bold', writingDirection: 'rtl',
   } as any,
 
   // ── Back to public ────────────────────────────────────────────────────────
@@ -173,7 +122,7 @@ const S = StyleSheet.create({
     gap: 6, marginTop: 24, minHeight: 44,
   },
   backToPublicText: {
-    color: Colors.muted, fontSize: 14,
+    color: '#F3E2FD', fontSize: 14,
     writingDirection: 'rtl',
   } as any,
 
@@ -186,7 +135,7 @@ const S = StyleSheet.create({
   magicSentTitle: {
     color: Colors.primaryDark, fontWeight: '700', fontSize: 20,
     textAlign: 'center', marginBottom: 8,
-    fontFamily: 'Baloo2_700Bold', writingDirection: 'rtl',
+    fontFamily: 'Fredoka_700Bold', writingDirection: 'rtl',
   } as any,
   magicSentDesc: {
     color: Colors.muted, fontSize: 14, textAlign: 'center',
@@ -196,7 +145,7 @@ const S = StyleSheet.create({
   resendBtn:  { marginTop: 24, minHeight: 44, justifyContent: 'center' },
   resendText: {
     color: Colors.primaryDark, fontSize: 14, fontWeight: '600',
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
   } as any,
 
   banner: {
@@ -211,11 +160,11 @@ const S = StyleSheet.create({
   },
   bannerError: {
     backgroundColor: Colors.dangerLight,
-    borderColor: '#fecaca',
+    borderColor: Colors.dangerBorder,
   },
   bannerSuccess: {
     backgroundColor: Colors.successSurface,
-    borderColor: '#a7f3d0',
+    borderColor: Colors.successLight,
   },
   bannerIcon: {
     width: 36,
@@ -367,9 +316,6 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView style={S.screen}>
-      {/* Decorative background blobs */}
-      <BlobDecoration />
-
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={S.kvoid}
@@ -386,22 +332,13 @@ export default function LoginScreen() {
               width: '100%',
               maxWidth: 440,
               paddingHorizontal: PAGE_PAD_X_DESKTOP,
-              paddingTop: 80,
+              paddingTop: 48,
             },
           ]}>
 
             {/* ── Logo ── */}
             <View style={S.logoWrap}>
-              <View style={S.logoShadow}>
-                <View style={S.logoBox}>
-                  <Image
-                    source={require('@/assets/icon.png')}
-                    style={{ width: 100, height: 100 }}
-                    resizeMode="cover"
-                    accessibilityLabel="לוגו תפסתי אותך בטוב"
-                  />
-                </View>
-              </View>
+              <PomMascot size={150} />
               <Text style={S.appName} accessibilityRole="header">
                 תפסתי אותך בטוב
               </Text>
@@ -435,8 +372,8 @@ export default function LoginScreen() {
               })}
             </View>
 
-            {/* ── Login card (glass on web) ── */}
-            <Card glass style={{ padding: 24 }}>
+            {/* ── Login card ── */}
+            <Card style={{ padding: 24, borderRadius: 28, borderWidth: 0 }} lip={Colors.brandDeep}>
 
               {banner && tab === 'password' ? (
                 <View
@@ -478,7 +415,7 @@ export default function LoginScreen() {
                         accessibilityLabel="שדה כתובת אימייל"
                       />
                       <View style={S.inputIcon} pointerEvents="none">
-                        <Mail size={18} color={focusedField === 'email-pw' ? Colors.primary : Colors.muted} />
+                        <Mail size={18} color={focusedField === 'email-pw' ? Colors.brand : Colors.muted} />
                       </View>
                     </View>
                   </FormField>
@@ -500,7 +437,7 @@ export default function LoginScreen() {
                         returnKeyType="go"
                       />
                       <View style={S.inputIcon} pointerEvents="none">
-                        <Lock size={18} color={focusedField === 'password' ? Colors.primary : Colors.muted} />
+                        <Lock size={18} color={focusedField === 'password' ? Colors.brand : Colors.muted} />
                       </View>
                     </View>
                   </FormField>
@@ -537,7 +474,7 @@ export default function LoginScreen() {
                   {magicSent ? (
                     <View style={S.magicSentWrap}>
                       <View style={S.mailIcon}>
-                        <Mail size={28} color={Colors.primary} />
+                        <Mail size={28} color={Colors.brand} />
                       </View>
                       <Text style={S.magicSentTitle}>הקישור נשלח!</Text>
                       <Text style={S.magicSentDesc}>
@@ -581,7 +518,7 @@ export default function LoginScreen() {
                             returnKeyType="send"
                           />
                           <View style={S.inputIcon} pointerEvents="none">
-                            <Mail size={18} color={focusedField === 'email-magic' ? Colors.primary : Colors.muted} />
+                            <Mail size={18} color={focusedField === 'email-magic' ? Colors.brand : Colors.muted} />
                           </View>
                         </View>
                       </FormField>
@@ -599,7 +536,7 @@ export default function LoginScreen() {
               accessibilityRole="link"
               accessibilityLabel="חזרה לדף הציבורי"
             >
-              <ArrowRight size={15} color={Colors.muted} />
+              <ArrowRight size={15} color="#F3E2FD" />
               <Text style={S.backToPublicText}>חזרה לדף ההצלחות</Text>
             </TouchableOpacity>
 

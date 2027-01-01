@@ -2,16 +2,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useEffect, useState } from 'react';
 import {
   View,
-  Text,
-  TextInput,
   Image,
   Platform,
-  Alert,
   StyleSheet,
   ActivityIndicator,
   KeyboardAvoidingView,
   ScrollView,
 } from 'react-native';
+import { Alert } from '@/lib/alert';
+import { Text, TextInput } from '@/components/Text';
 import { useRouter } from 'expo-router';
 import { Lock, TriangleAlert, UserRound } from 'lucide-react-native';
 import { supabase } from '@/lib/supabase';
@@ -26,7 +25,7 @@ import {
 } from '@/lib/authPassword';
 import { Button, Colors, FormField, Card } from '@/components/ui';
 import { useBreakpoint, PAGE_PAD_X_MOBILE, PAGE_PAD_X_DESKTOP } from '@/lib/responsive';
-import { shadow } from '@/lib/shadow';
+import { PomMascot } from '@/components/PomMascot';
 import { HEBREW_ROW } from '@/lib/rtlLayout';
 import { getHomeRouteForRole } from '@/lib/navigation';
 
@@ -139,22 +138,11 @@ async function loadInvitedUserInfo(): Promise<InvitedUserInfo> {
   };
 }
 
-function BlobDecoration() {
-  if (Platform.OS !== 'web') return null;
-  return (
-    <>
-      <View style={[S.blob, S.blobTopRight]} />
-      <View style={S.blobBottomLeft} />
-    </>
-  );
-}
-
 function AuthShell({ children }: { children: React.ReactNode }) {
   const { isDesktop } = useBreakpoint();
 
   return (
     <SafeAreaView style={S.screen}>
-      <BlobDecoration />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={S.kvoid}
@@ -169,16 +157,7 @@ function AuthShell({ children }: { children: React.ReactNode }) {
         >
           <View style={[S.column, isDesktop && S.columnDesktop]}>
             <View style={S.logoWrap}>
-              <View style={S.logoShadow}>
-                <View style={S.logoBox}>
-                  <Image
-                    source={require('@/assets/icon.png')}
-                    style={{ width: 88, height: 88 }}
-                    resizeMode="cover"
-                    accessibilityLabel="לוגו תפסתי אותך בטוב"
-                  />
-                </View>
-              </View>
+              <PomMascot size={130} />
               <Text style={S.appName} accessibilityRole="header">
                 תפסתי אותך בטוב
               </Text>
@@ -226,7 +205,7 @@ function PasswordInput({
         returnKeyType="go"
       />
       <View style={S.inputIcon} pointerEvents="none">
-        <Lock size={18} color={focused ? Colors.primary : Colors.muted} />
+        <Lock size={18} color={focused ? Colors.brand : Colors.muted} />
       </View>
     </View>
   );
@@ -341,7 +320,7 @@ export default function SetPasswordScreen() {
     return (
       <AuthShell>
         <View style={S.loadingWrap}>
-          <ActivityIndicator size="large" color={Colors.primary} />
+          <ActivityIndicator size="large" color={Colors.brand} />
           <Text style={S.loadingText}>מאמתים את הקישור…</Text>
         </View>
       </AuthShell>
@@ -351,7 +330,7 @@ export default function SetPasswordScreen() {
   if (linkError && !sessionReady) {
     return (
       <AuthShell>
-        <Card glass style={S.card}>
+        <Card style={S.card} lip={Colors.brandDeep}>
           <View style={S.cardBody}>
             <Text style={S.cardTitle}>קביעת סיסמה</Text>
             <View style={S.alertBox} accessibilityRole="alert">
@@ -369,7 +348,7 @@ export default function SetPasswordScreen() {
 
   return (
     <AuthShell>
-      <Card glass style={S.card}>
+      <Card style={S.card} lip={Colors.brandDeep}>
         <View style={S.cardBody}>
           <View style={S.cardHeader}>
             <Text style={S.cardTitle}>קביעת סיסמה</Text>
@@ -379,7 +358,7 @@ export default function SetPasswordScreen() {
           {invitedUser?.displayName || invitedUser?.email ? (
             <View style={S.inviteBox} accessibilityRole="summary">
               <View style={S.inviteIcon}>
-                <UserRound size={20} color={Colors.primary} />
+                <UserRound size={20} color={Colors.brand} />
               </View>
               <View style={S.inviteTextWrap}>
                 {invitedUser.displayName ? (
@@ -456,7 +435,7 @@ export default function SetPasswordScreen() {
 }
 
 const S = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.bg },
+  screen: { flex: 1, backgroundColor: Colors.brand },
   kvoid: { flex: 1, width: '100%' },
 
   scrollContent: {
@@ -484,65 +463,27 @@ const S = StyleSheet.create({
     paddingHorizontal: 8,
   },
 
-  blob: {
-    position: 'absolute',
-    borderRadius: 999,
-    pointerEvents: 'none',
-  },
-  blobTopRight: {
-    width: 200,
-    height: 200,
-    top: -60,
-    right: -60,
-    ...(Platform.OS === 'web'
-      ? ({ backgroundImage: 'radial-gradient(circle, rgba(255,193,7,0.18) 0%, transparent 70%)' } as any)
-      : {}),
-  },
-  blobBottomLeft: {
-    position: 'absolute',
-    width: 240,
-    height: 240,
-    bottom: -80,
-    left: -80,
-    ...(Platform.OS === 'web'
-      ? ({ backgroundImage: 'radial-gradient(circle, rgba(124,225,123,0.15) 0%, transparent 70%)' } as any)
-      : {}),
-  },
-
   logoWrap: { alignItems: 'center', marginBottom: 24 },
-  logoShadow: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 14,
-    ...shadow(Colors.primary, 10, 24, 0.5, 14),
-  },
-  logoBox: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    overflow: 'hidden',
-  },
   appName: {
-    fontSize: 24,
+    fontSize: 34,
     fontWeight: '700',
-    color: Colors.primaryDark,
+    color: '#fff',
     marginBottom: 4,
     textAlign: 'center',
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
     writingDirection: 'rtl',
   } as object,
   appSub: {
-    color: Colors.muted,
-    fontSize: 14,
+    color: '#F3E2FD',
+    fontSize: 16,
     textAlign: 'center',
     writingDirection: 'rtl',
     lineHeight: 22,
   } as object,
 
   card: {
+    borderRadius: 28,
+    borderWidth: 0,
     width: '100%',
     alignSelf: 'stretch',
   },
@@ -560,7 +501,7 @@ const S = StyleSheet.create({
     color: Colors.primaryDark,
     textAlign: 'right',
     writingDirection: 'rtl',
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
     marginBottom: 8,
   } as object,
   cardSub: {
@@ -575,10 +516,10 @@ const S = StyleSheet.create({
     flexDirection: HEBREW_ROW,
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#fffbf0',
+    backgroundColor: Colors.card,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#f5e6c8',
+    borderColor: Colors.border,
     padding: 16,
     marginBottom: 24,
     width: '100%',
@@ -609,7 +550,7 @@ const S = StyleSheet.create({
     color: Colors.primaryDark,
     textAlign: 'right',
     writingDirection: 'rtl',
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
   } as object,
   inviteEmail: {
     fontSize: 14,
@@ -625,7 +566,7 @@ const S = StyleSheet.create({
     backgroundColor: Colors.dangerLight,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#fecaca',
+    borderColor: Colors.dangerBorder,
     padding: 16,
     marginBottom: 24,
     width: '100%',
@@ -666,9 +607,9 @@ const S = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'stretch',
-    backgroundColor: '#f4ece7',
+    backgroundColor: Colors.surface,
     borderWidth: 2,
-    borderColor: '#e9e1db',
+    borderColor: Colors.border,
     borderRadius: 999,
     paddingLeft: 18,
     paddingRight: 46,
@@ -676,9 +617,9 @@ const S = StyleSheet.create({
   },
   inputRowFocused: {
     borderColor: Colors.primary,
-    backgroundColor: '#fffbf0',
+    backgroundColor: Colors.card,
     ...(Platform.OS === 'web'
-      ? ({ boxShadow: '0 0 0 4px rgba(255,193,7,0.2)' } as any)
+      ? ({ boxShadow: '0 0 0 4px rgba(138,53,186,0.2)' } as any)
       : {}),
   },
   inputText: {

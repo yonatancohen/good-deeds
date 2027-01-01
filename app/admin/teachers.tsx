@@ -7,15 +7,14 @@ import { useBreakpoint } from '@/lib/responsive';
 import { shadow } from '@/lib/shadow';
 import {
   View,
-  Text,
-  TextInput,
   TouchableOpacity,
   ActivityIndicator,
   
   ScrollView,
-  Alert,
   StyleSheet,
 } from 'react-native';
+import { Alert } from '@/lib/alert';
+import { Text, TextInput } from '@/components/Text';
 import AdminSheet from '@/components/AdminSheet';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -24,14 +23,9 @@ import { supabase } from '@/lib/supabase';
 import {
   AUTH_EMAIL_RATE_LIMIT_MESSAGE,
   inviteTeacher,
-  resetAllTeacherPasswords,
-  resetTeacherPassword,
   sendTeacherSetupEmail,
 } from '@/lib/teacherInvite';
-import {
-  SCHOOL_DEFAULT_PASSWORD,
-  usesTeacherDefaultPassword,
-} from '@/lib/teacherDefaultPassword';
+import { hasTeacherDefaultPassword, resetAllTeacherPasswords, resetTeacherPassword } from '@/lib/teacherPassword';
 import { filterClassesByCurrentYear } from '@/lib/schoolYear';
 import { confirmAction } from '@/lib/confirm';
 import { safeBack } from '@/lib/navigation';
@@ -65,14 +59,14 @@ const S = StyleSheet.create({
     backgroundColor: '#fff', borderRadius: 16,
     paddingHorizontal: 16, paddingVertical: 12,
     marginBottom: 8,
-    borderWidth: 1, borderColor: 'rgba(212,197,171,0.4)',
-    ...shadow('#785900', 0, 8, 0.05, 12),
+    borderWidth: 1, borderColor: 'rgba(217,194,232,0.4)',
+    ...shadow(Colors.brandDeep, 0, 8, 0.05, 12),
   },
   teacherTop: { flexDirection: HEBREW_ROW, alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   teacherInfo: { flex: 1, minWidth: 0 },
   teacherName: { fontSize: 15, fontWeight: '700', color: Colors.text, textAlign: 'right', writingDirection: 'rtl' } as any,
   teacherEmail: {
-    color: '#94a3b8',
+    color: Colors.outline,
     fontSize: 12,
     textAlign: 'right',
     writingDirection: 'rtl',
@@ -88,10 +82,10 @@ const S = StyleSheet.create({
   classChip: {
     backgroundColor: Colors.primaryLight, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4,
   },
-  classChipText: { color: Colors.primary, fontSize: 12, fontWeight: '600' } as any,
-  noClass: { color: '#94a3b8', fontSize: 12, writingDirection: 'rtl' } as any,
-  assignSub: { color: '#94a3b8', fontSize: 13, textAlign: 'right', marginBottom: 4, writingDirection: 'rtl' } as any,
-  assignHint: { color: '#64748b', fontSize: 12, textAlign: 'right', marginBottom: 12, writingDirection: 'rtl' } as any,
+  classChipText: { color: Colors.brand, fontSize: 12, fontWeight: '600' } as any,
+  noClass: { color: Colors.outline, fontSize: 12, writingDirection: 'rtl' } as any,
+  assignSub: { color: Colors.outline, fontSize: 13, textAlign: 'right', marginBottom: 4, writingDirection: 'rtl' } as any,
+  assignHint: { color: Colors.outline, fontSize: 12, textAlign: 'right', marginBottom: 12, writingDirection: 'rtl' } as any,
   classRow: {
     flexDirection: HEBREW_ROW, alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 16, paddingVertical: 14, marginBottom: 8, borderRadius: 12, borderWidth: 1, minHeight: 44,
@@ -99,75 +93,75 @@ const S = StyleSheet.create({
   classRowActive:   { backgroundColor: Colors.primaryLight, borderColor: Colors.primary },
   classRowInactive: { backgroundColor: '#fff', borderColor: Colors.border },
   classRowText: { fontWeight: '600', fontSize: 14, writingDirection: 'rtl' } as any,
-  classRowTextActive:   { color: Colors.primary },
-  classRowTextInactive: { color: '#334155' },
+  classRowTextActive:   { color: Colors.brand },
+  classRowTextInactive: { color: Colors.text },
   checkbox: {
     width: 20, height: 20, borderRadius: 4, borderWidth: 2, alignItems: 'center', justifyContent: 'center',
   },
   checkboxActive:   { backgroundColor: Colors.primary, borderColor: Colors.primary },
-  checkboxInactive: { borderColor: '#cbd5e1' },
-  checkmark: { color: '#fff', fontSize: 11, fontWeight: '700' } as any,
+  checkboxInactive: { borderColor: Colors.border },
+  checkmark: { color: Colors.primaryDark, fontSize: 11, fontWeight: '700' } as any,
   selectAllRow: {
     flexDirection: HEBREW_ROW, alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 16, paddingVertical: 12, marginBottom: 10,
     borderRadius: 12, borderWidth: 1.5, borderColor: Colors.primary,
     backgroundColor: Colors.primaryLight,
   },
-  selectAllText:       { fontWeight: '700', fontSize: 14, color: Colors.primary, writingDirection: 'rtl' } as any,
-  selectAllTextActive: { color: Colors.primary },
+  selectAllText:       { fontWeight: '700', fontSize: 14, color: Colors.brand, writingDirection: 'rtl' } as any,
+  selectAllTextActive: { color: Colors.brand },
 
   // CSV import
   csvPickBtn: {
-    backgroundColor: '#fff', borderWidth: 2, borderStyle: 'dashed', borderColor: '#cbd5e1',
+    backgroundColor: '#fff', borderWidth: 2, borderStyle: 'dashed', borderColor: Colors.border,
     borderRadius: 16, paddingVertical: 36, alignItems: 'center', marginBottom: 12,
   },
   csvPickIcon: {
     width: 56, height: 56, backgroundColor: Colors.primaryLight,
     borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginBottom: 10,
   },
-  csvPickTitle: { color: '#334155', fontWeight: '600', fontSize: 15, writingDirection: 'rtl' } as any,
-  csvPickSub: { color: '#94a3b8', fontSize: 12, marginTop: 4, writingDirection: 'rtl' } as any,
+  csvPickTitle: { color: Colors.text, fontWeight: '600', fontSize: 15, writingDirection: 'rtl' } as any,
+  csvPickSub: { color: Colors.outline, fontSize: 12, marginTop: 4, writingDirection: 'rtl' } as any,
   csvInfoBanner: {
-    backgroundColor: '#EFF6FF', borderWidth: 1, borderColor: '#BFDBFE',
+    backgroundColor: Colors.secondarySurface, borderWidth: 1, borderColor: Colors.border,
     borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 12,
   },
-  csvInfoText: { color: '#3b82f6', fontSize: 12, textAlign: 'right', writingDirection: 'rtl' } as any,
+  csvInfoText: { color: Colors.secondary, fontSize: 12, textAlign: 'right', writingDirection: 'rtl' } as any,
   csvErrorBanner: {
-    backgroundColor: '#FEF2F2', borderWidth: 1, borderColor: '#FECACA',
+    backgroundColor: Colors.dangerLight, borderWidth: 1, borderColor: Colors.dangerBorder,
     borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 12,
   },
-  csvErrorText: { color: '#dc2626', fontSize: 13, textAlign: 'right', writingDirection: 'rtl' } as any,
+  csvErrorText: { color: Colors.danger, fontSize: 13, textAlign: 'right', writingDirection: 'rtl' } as any,
   csvSummaryRow: { flexDirection: HEBREW_ROW, gap: 10, marginBottom: 12 },
   csvSummaryCard: { flex: 1, borderRadius: 12, borderWidth: 1, paddingVertical: 10, alignItems: 'center' },
-  csvSummaryNew:  { backgroundColor: '#ECFDF5', borderColor: '#6EE7B7' },
+  csvSummaryNew:  { backgroundColor: Colors.successSurface, borderColor: Colors.successLight },
   csvSummarySkip: { backgroundColor: Colors.surface, borderColor: Colors.border },
   csvSummaryNum: { fontSize: 24, fontWeight: '700', marginBottom: 2 } as any,
-  csvSummaryNumNew:  { color: '#065f46' },
-  csvSummaryNumSkip: { color: '#64748b' },
+  csvSummaryNumNew:  { color: Colors.success },
+  csvSummaryNumSkip: { color: Colors.outline },
   csvSummaryLabel: { fontSize: 11, fontWeight: '600' } as any,
-  csvSummaryLabelNew:  { color: '#10B981' },
-  csvSummaryLabelSkip: { color: '#94a3b8' },
+  csvSummaryLabelNew:  { color: Colors.success },
+  csvSummaryLabelSkip: { color: Colors.outline },
   csvTable: {
     backgroundColor: '#fff', borderRadius: 14, borderWidth: 1,
-    borderColor: '#f1f5f9', overflow: 'hidden', marginBottom: 12,
+    borderColor: Colors.surface, overflow: 'hidden', marginBottom: 12,
   },
   csvTableHead: {
     flexDirection: HEBREW_ROW, justifyContent: 'space-between',
-    paddingHorizontal: 14, paddingVertical: 8, backgroundColor: '#f8fafc',
-    borderBottomWidth: 1, borderBottomColor: '#f1f5f9',
+    paddingHorizontal: 14, paddingVertical: 8, backgroundColor: Colors.bg,
+    borderBottomWidth: 1, borderBottomColor: Colors.surface,
   },
   csvTableHeadText: { color: Colors.muted, fontSize: 12, fontWeight: '700', writingDirection: 'rtl' } as any,
   csvTableRow: {
     flexDirection: HEBREW_ROW, alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 14, paddingVertical: 10,
-    borderBottomWidth: 1, borderBottomColor: '#f8fafc',
+    borderBottomWidth: 1, borderBottomColor: Colors.bg,
   },
-  csvRowName: { color: '#334155', fontSize: 14, fontWeight: '600', writingDirection: 'rtl' } as any,
-  csvRowEmail: { color: '#94a3b8', fontSize: 12, writingDirection: 'rtl' } as any,
-  csvBadgeNew:  { backgroundColor: '#D1FAE5', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  csvBadgeSkip: { backgroundColor: '#f1f5f9', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  csvBadgeTextNew:  { color: '#065f46', fontSize: 11, fontWeight: '700' } as any,
-  csvBadgeTextSkip: { color: '#94a3b8', fontSize: 11, fontWeight: '600' } as any,
+  csvRowName: { color: Colors.text, fontSize: 14, fontWeight: '600', writingDirection: 'rtl' } as any,
+  csvRowEmail: { color: Colors.outline, fontSize: 12, writingDirection: 'rtl' } as any,
+  csvBadgeNew:  { backgroundColor: Colors.successSurface, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+  csvBadgeSkip: { backgroundColor: Colors.surface, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+  csvBadgeTextNew:  { color: Colors.success, fontSize: 11, fontWeight: '700' } as any,
+  csvBadgeTextSkip: { color: Colors.outline, fontSize: 11, fontWeight: '600' } as any,
 });
 
 export default function AdminTeachersScreen() {
@@ -200,6 +194,10 @@ export default function AdminTeachersScreen() {
   const [selectedClasses, setSelectedClasses] = useState<Set<string>>(new Set());
   const [assigning, setAssigning] = useState(false);
   const [passwordEmailSendingId, setPasswordEmailSendingId] = useState<string | null>(null);
+  const [hasDefaultPassword, setHasDefaultPassword] = useState(false);
+  useEffect(() => {
+    hasTeacherDefaultPassword().then((res) => setHasDefaultPassword(res.ok && res.isSet));
+  }, []);
   const [resettingPasswords, setResettingPasswords] = useState(false);
   const [resettingTeacherId, setResettingTeacherId] = useState<string | null>(null);
 
@@ -280,9 +278,11 @@ export default function AdminTeachersScreen() {
 
       const title = result.rateLimited
         ? '⚠️ המורה נוסף — מגבלת מיילים'
-        : result.emailSent
+        : result.emailSent || result.passwordReady
           ? '✅ המורה נוסף'
-          : '⚠️ המורה נוסף — בעיה במייל';
+          : result.passwordReady === false
+            ? '⚠️ המורה נוסף — בעיה בסיסמה'
+            : '⚠️ המורה נוסף — בעיה במייל';
       Alert.alert(
         title,
         result.adminHint ? `${result.message}\n\n${result.adminHint}` : result.message,
@@ -343,6 +343,7 @@ export default function AdminTeachersScreen() {
     let created = 0;
     const errors: string[] = [];
     let hitRateLimit = false;
+    let anyEmailSent = false;
 
     for (const teacher of toCreate) {
       const result = await inviteTeacher({
@@ -357,13 +358,15 @@ export default function AdminTeachersScreen() {
         }
         continue;
       }
-      if (!result.emailSent) {
-        errors.push(`${teacher.email}: נוסף ללא מייל — ${result.message}`);
+      if (!result.emailSent && !result.passwordReady) {
+        const problem = result.passwordReady === false ? 'נוסף ללא סיסמה' : 'נוסף ללא מייל';
+        errors.push(`${teacher.email}: ${problem} — ${result.message}`);
         if (result.rateLimited) {
           hitRateLimit = true;
           break;
         }
       }
+      if (result.emailSent) anyEmailSent = true;
       created++;
     }
 
@@ -382,7 +385,9 @@ export default function AdminTeachersScreen() {
       const emailNote =
         errors.length > 0
           ? `\n\nשימו לב: ${errors.length} שורות עם בעיות (כולל מייל שלא נשלח).`
-          : '\n\nאם מייל לא מגיע — בדקו ספאם והגדרות Supabase (ראו DEPLOY.md).';
+          : !anyEmailSent
+            ? '\n\nהם יכולים להיכנס עם האימייל וסיסמת בית הספר.'
+            : '\n\nאם מייל לא מגיע — בדקו ספאם והגדרות Supabase (ראו DEPLOY.md).';
       Alert.alert('✅', `${created} מורים נוספו.${emailNote}`);
       loadData();
     }
@@ -501,7 +506,7 @@ export default function AdminTeachersScreen() {
   function handleResetTeacherPassword(teacher: UserRow) {
     confirmAction(
       'איפוס סיסמה',
-      `לאפס את הסיסמה של ${teacher.display_name} ל-${SCHOOL_DEFAULT_PASSWORD}?`,
+      `לאפס את הסיסמה של ${teacher.display_name} לסיסמת בית הספר?`,
       async () => {
         setResettingTeacherId(teacher.id);
         const result = await resetTeacherPassword(teacher.id);
@@ -512,7 +517,7 @@ export default function AdminTeachersScreen() {
         }
         Alert.alert(
           '✅ עודכן',
-          `${teacher.display_name} יכול להיכנס עם:\n${teacher.email}\n${SCHOOL_DEFAULT_PASSWORD}`,
+          `${teacher.display_name} יכול להיכנס עם ${teacher.email} וסיסמת בית הספר.`,
         );
       },
       'אפס סיסמה',
@@ -522,7 +527,7 @@ export default function AdminTeachersScreen() {
   function handleResetAllTeacherPasswords() {
     confirmAction(
       'איפוס סיסמאות לכל המורים',
-      `לאפס את הסיסמה של כל המורים (לא מנהלים) ל-${SCHOOL_DEFAULT_PASSWORD}?\n\nהמורים יצטרכו להתחבר מחדש.`,
+      `לאפס את הסיסמה של כל המורים (לא מנהלים) לסיסמת בית הספר?\n\nהמורים יצטרכו להתחבר מחדש.`,
       async () => {
         setResettingPasswords(true);
         const result = await resetAllTeacherPasswords();
@@ -530,13 +535,13 @@ export default function AdminTeachersScreen() {
         if (!result.ok) {
           Alert.alert(
             'שגיאה',
-            `${result.message}\n\nאם הפונקציה לא קיימת — הריצו את מיגרציה 009_admin_reset_teacher_passwords ב-Supabase SQL Editor.`,
+            result.message,
           );
           return;
         }
         Alert.alert(
           '✅ עודכן',
-          `עודכנו ${result.count} מורים.\nסיסמה: ${SCHOOL_DEFAULT_PASSWORD}`,
+          `עודכנו ${result.count} מורים לסיסמת בית הספר.`,
         );
       },
       'אפס הכל',
@@ -561,7 +566,7 @@ export default function AdminTeachersScreen() {
                   handleResetAllTeacherPasswords();
                 }}
                 light
-                accessibilityLabel={`אפס סיסמאות כל המורים ל${SCHOOL_DEFAULT_PASSWORD}`}
+                accessibilityLabel={`אפס סיסמאות כל המורים לסיסמת בית הספר`}
               >
                 {resettingPasswords ? (
                   <ActivityIndicator size="small" color={Colors.primaryDark} />
@@ -589,13 +594,13 @@ export default function AdminTeachersScreen() {
       </View>
 
       {loading ? (
-        <ActivityIndicator size="large" color={Colors.primary} style={{ marginTop: 48 }} accessibilityLabel="טוען מורים" />
+        <ActivityIndicator size="large" color={Colors.brand} style={{ marginTop: 48 }} accessibilityLabel="טוען מורים" />
       ) : (
         <ScrollView style={AS.list} contentContainerStyle={listPad}>
           <View style={pageContent}>
             {teachers.length === 0 ? (
               <View style={AS.emptyWrap}>
-                <View style={[AS.emptyIcon, { backgroundColor: '#EDE9FE' }]}><UserCheck size={28} color="#7C3AED" /></View>
+                <View style={[AS.emptyIcon, { backgroundColor: Colors.secondarySurface }]}><UserCheck size={28} color={Colors.secondary} /></View>
                 <Text style={AS.emptyTitle}>אין מורים עדיין</Text>
                 <Text style={AS.emptyHint}>לחץ על "+ הוספה" כדי להוסיף.</Text>
               </View>
@@ -623,7 +628,7 @@ export default function AdminTeachersScreen() {
                             handleResetTeacherPassword(user);
                           }}
                           style={AS.iconBtn}
-                          accessibilityLabel={`אפס סיסמה של ${user.display_name} ל${SCHOOL_DEFAULT_PASSWORD}`}
+                          accessibilityLabel={`אפס סיסמה של ${user.display_name} לסיסמת בית הספר`}
                         >
                           {resettingTeacherId === user.id ? (
                             <ActivityIndicator size="small" color={Colors.primaryDark} />
@@ -655,7 +660,7 @@ export default function AdminTeachersScreen() {
                         <TactileIconBtn
                           onPress={() => handleDeleteTeacher(user)}
                           style={AS.iconBtnDanger}
-                          shadowColor="rgba(186,26,26,0.2)"
+                          shadowColor="rgba(194,32,63,0.2)"
                           accessibilityLabel={`מחק מורה ${user.display_name}`}
                         >
                           <Trash2 size={16} color={Colors.danger} />
@@ -682,7 +687,7 @@ export default function AdminTeachersScreen() {
           value={editName}
           onChangeText={setEditName}
           placeholder="דנה כהן"
-          placeholderTextColor="#94a3b8"
+          placeholderTextColor={Colors.outline}
           textAlign="right"
           style={AS.input}
           accessibilityLabel="שם המורה"
@@ -694,7 +699,7 @@ export default function AdminTeachersScreen() {
           value={editEmail}
           onChangeText={setEditEmail}
           placeholder="dana@school.com"
-          placeholderTextColor="#94a3b8"
+          placeholderTextColor={Colors.outline}
           keyboardType="email-address"
           autoCapitalize="none"
           textAlign="right"
@@ -710,7 +715,7 @@ export default function AdminTeachersScreen() {
             accessibilityRole="button"
             accessibilityLabel="שמור שינויים"
           >
-            {editSaving ? <ActivityIndicator color="#fff" /> : <Text style={AS.saveBtnText}>{t('save')}</Text>}
+            {editSaving ? <ActivityIndicator color={Colors.primaryDark} /> : <Text style={AS.saveBtnText}>{t('save')}</Text>}
           </TouchableOpacity>
           <TouchableOpacity
             onPress={closeEditSheet}
@@ -727,21 +732,21 @@ export default function AdminTeachersScreen() {
       <AdminSheet visible={inviteVisible} onClose={closeInviteSheet}>
         <Text style={AS.sheetTitle} accessibilityRole="header">{t('inviteTeacher')}</Text>
 
-        <View style={{ backgroundColor: '#EFF6FF', borderRadius: 10, padding: 12, marginBottom: 16, borderWidth: 1, borderColor: '#BFDBFE' }}>
-          <Text style={{ color: '#3b82f6', fontSize: 12, textAlign: 'right', writingDirection: 'rtl', lineHeight: 18 } as any}>
-            {usesTeacherDefaultPassword()
-              ? `מורה חדש נוצר עם סיסמת בית הספר הקבועה (${SCHOOL_DEFAULT_PASSWORD}). העבירו למורה את האימייל והסיסמה. אפשר תמיד לשלוח שוב קישור לאיפוס סיסמה מהכפתור עם האייקון של המייל.`
+        <View style={{ backgroundColor: Colors.secondarySurface, borderRadius: 10, padding: 12, marginBottom: 16, borderWidth: 1, borderColor: Colors.border }}>
+          <Text style={{ color: Colors.secondary, fontSize: 12, textAlign: 'right', writingDirection: 'rtl', lineHeight: 18 } as any}>
+            {hasDefaultPassword
+              ? `מורה חדש נוצר עם סיסמת בית הספר שהוגדרה בהגדרות. העבירו למורה את האימייל והסיסמה. אפשר תמיד לשלוח שוב קישור לאיפוס סיסמה מהכפתור עם האייקון של המייל.`
               : 'המורה אמור לקבל מייל עם קישור לקביעת סיסמה. אם לא מגיע — בדקו תיקיית דואר זבל והגדרות אימייל ב-Supabase (Redirect URLs + SMTP).'}
           </Text>
         </View>
 
         <Text style={AS.fieldLabel}>שם המורה</Text>
         <Text style={AS.fieldHint}>שם התצוגה במערכת</Text>
-        <TextInput value={inviteName} onChangeText={setInviteName} placeholder="דנה כהן" placeholderTextColor="#94a3b8" textAlign="right" style={AS.input} accessibilityLabel="שם המורה" />
+        <TextInput value={inviteName} onChangeText={setInviteName} placeholder="דנה כהן" placeholderTextColor={Colors.outline} textAlign="right" style={AS.input} accessibilityLabel="שם המורה" />
 
         <Text style={AS.fieldLabel}>{t('email')}</Text>
         <Text style={AS.fieldHint}>כתובת האימייל לכניסה למערכת</Text>
-        <TextInput value={inviteEmail} onChangeText={setInviteEmail} placeholder="dana@school.com" placeholderTextColor="#94a3b8" keyboardType="email-address" autoCapitalize="none" textAlign="right" style={[AS.input, { marginBottom: 20 }]} accessibilityLabel="אימייל" />
+        <TextInput value={inviteEmail} onChangeText={setInviteEmail} placeholder="dana@school.com" placeholderTextColor={Colors.outline} keyboardType="email-address" autoCapitalize="none" textAlign="right" style={[AS.input, { marginBottom: 20 }]} accessibilityLabel="אימייל" />
 
         <View style={AS.sheetBtns}>
           <TouchableOpacity
@@ -750,7 +755,7 @@ export default function AdminTeachersScreen() {
             style={[(inviting || !inviteEmail.trim() || !inviteName.trim()) ? AS.saveBtnDisabled : AS.saveBtn, webPointer]}
             accessibilityRole="button" accessibilityLabel="שלח הזמנה"
           >
-            {inviting ? <ActivityIndicator color="#fff" /> : <Text style={AS.saveBtnText}>שלח הזמנה</Text>}
+            {inviting ? <ActivityIndicator color={Colors.primaryDark} /> : <Text style={AS.saveBtnText}>שלח הזמנה</Text>}
           </TouchableOpacity>
           <TouchableOpacity onPress={closeInviteSheet} style={[AS.cancelBtn, webPointer]} accessibilityRole="button" accessibilityLabel="ביטול">
             <Text style={AS.cancelBtnText}>{t('cancel')}</Text>
@@ -780,7 +785,7 @@ export default function AdminTeachersScreen() {
               accessibilityRole="button" accessibilityLabel={`בחר קובץ ${IMPORT_FILE_TYPES}`}
             >
               <View style={S.csvPickIcon}>
-                <FileUp size={26} color={Colors.primary} />
+                <FileUp size={26} color={Colors.brand} />
               </View>
               <Text style={S.csvPickTitle}>לחץ לבחירת קובץ</Text>
               <Text style={S.csvPickSub}>{`${IMPORT_FILE_TYPES} — שם מלא, אימייל`}</Text>
@@ -791,7 +796,7 @@ export default function AdminTeachersScreen() {
               style={[{ alignSelf: 'flex-end', marginBottom: 12 }, webPointer]}
               accessibilityRole="button" accessibilityLabel="בחר קובץ אחר"
             >
-              <Text style={{ color: Colors.primary, fontSize: 13, fontWeight: '600' } as any}>← קובץ אחר</Text>
+              <Text style={{ color: Colors.brand, fontSize: 13, fontWeight: '600' } as any}>← קובץ אחר</Text>
             </TouchableOpacity>
           )}
 
@@ -849,9 +854,9 @@ export default function AdminTeachersScreen() {
                     accessibilityState={{ disabled: csvImporting || newCount === 0 }}
                   >
                     {csvImporting
-                      ? <ActivityIndicator color="#fff" />
+                      ? <ActivityIndicator color={Colors.primaryDark} />
                       : <Text style={AS.saveBtnText}>
-                          {newCount > 0 ? `ייבא ${newCount} מורים ושלח מייל` : 'אין מורים חדשים'}
+                          {newCount > 0 ? `ייבא ${newCount} מורים${hasDefaultPassword ? '' : ' ושלח מייל'}` : 'אין מורים חדשים'}
                         </Text>}
                   </TouchableOpacity>
                   <TouchableOpacity onPress={() => setCsvVisible(false)} style={[AS.cancelBtn, webPointer]} accessibilityRole="button" accessibilityLabel="ביטול">
@@ -917,7 +922,7 @@ export default function AdminTeachersScreen() {
 
         <View style={[AS.sheetBtns, { marginTop: 16 }]}>
           <TouchableOpacity onPress={handleSaveAssignment} disabled={assigning} style={[assigning ? AS.saveBtnDisabled : AS.saveBtn, webPointer]} accessibilityRole="button" accessibilityLabel="שמור שיוך">
-            {assigning ? <ActivityIndicator color="#fff" /> : <Text style={AS.saveBtnText}>{t('save')}</Text>}
+            {assigning ? <ActivityIndicator color={Colors.primaryDark} /> : <Text style={AS.saveBtnText}>{t('save')}</Text>}
           </TouchableOpacity>
           <TouchableOpacity onPress={() => setAssignTeacher(null)} style={[AS.cancelBtn, webPointer]} accessibilityRole="button" accessibilityLabel="ביטול">
             <Text style={AS.cancelBtnText}>{t('cancel')}</Text>

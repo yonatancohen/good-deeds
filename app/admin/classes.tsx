@@ -1,9 +1,11 @@
 import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
-  View, Text, TouchableOpacity, ActivityIndicator,
-   ScrollView, Alert, StyleSheet, TextInput,
+  View, TouchableOpacity, ActivityIndicator,
+   ScrollView, StyleSheet,
 } from 'react-native';
+import { Alert } from '@/lib/alert';
+import { Text, TextInput } from '@/components/Text';
 import { confirmAction } from '@/lib/confirm';
 import AdminSheet from '@/components/AdminSheet';
 import StudentCsvUploadSheet from '@/components/StudentCsvUploadSheet';
@@ -309,13 +311,13 @@ export default function AdminClassesScreen() {
       </View>
 
       {loading ? (
-        <ActivityIndicator size="large" color={Colors.primary} style={{ marginTop: 48 }} accessibilityLabel="טוען כיתות" />
+        <ActivityIndicator size="large" color={Colors.brand} style={{ marginTop: 48 }} accessibilityLabel="טוען כיתות" />
       ) : (
         <ScrollView style={AS.list} contentContainerStyle={listPad}>
           <View style={pageContent}>
             {sortedClasses.length === 0 ? (
               <View style={AS.emptyWrap}>
-                <View style={AS.emptyIcon}><Building2 size={28} color={Colors.primary} /></View>
+                <View style={AS.emptyIcon}><Building2 size={28} color={Colors.brand} /></View>
                 <Text style={AS.emptyTitle}>אין כיתות עדיין</Text>
                 <Text style={AS.emptyHint}>
                   {currentYear
@@ -340,13 +342,13 @@ export default function AdminClassesScreen() {
                     ) : null}
                   </View>
                   <View style={AS.rowActions}>
-                    <TactileIconBtn onPress={() => setUploadClass(cls)} style={AS.iconBtnSecondary} shadowColor="rgba(0,96,172,0.2)" accessibilityLabel={`העלאת תלמידים לכיתה ${cls.name}`}>
+                    <TactileIconBtn onPress={() => setUploadClass(cls)} style={AS.iconBtnSecondary} shadowColor="rgba(138,53,186,0.2)" accessibilityLabel={`העלאת תלמידים לכיתה ${cls.name}`}>
                       <Upload size={16} color={Colors.secondary} />
                     </TactileIconBtn>
                     <TactileIconBtn onPress={() => openEdit(cls)} style={AS.iconBtn} accessibilityLabel={`ערוך ${cls.name}`}>
                       <Pencil size={16} color={Colors.muted} />
                     </TactileIconBtn>
-                    <TactileIconBtn onPress={() => handleDelete(cls)} style={AS.iconBtnDanger} shadowColor="rgba(186,26,26,0.2)" accessibilityLabel={`מחק ${cls.name}`}>
+                    <TactileIconBtn onPress={() => handleDelete(cls)} style={AS.iconBtnDanger} shadowColor="rgba(194,32,63,0.2)" accessibilityLabel={`מחק ${cls.name}`}>
                       <Trash2 size={16} color={Colors.danger} />
                     </TactileIconBtn>
                   </View>
@@ -416,7 +418,7 @@ export default function AdminClassesScreen() {
               accessibilityState={{ disabled: bulkCreating || bulkNewCount === 0 }}
             >
               {bulkCreating
-                ? <ActivityIndicator color="#fff" />
+                ? <ActivityIndicator color={Colors.primaryDark} />
                 : <Text style={AS.saveBtnText}>
                     {bulkNewCount > 0 ? `צור ${bulkNewCount} כיתות` : 'בחר כיתות ליצירה'}
                   </Text>}
@@ -454,7 +456,7 @@ export default function AdminClassesScreen() {
                 value={pointsGoal}
                 onChangeText={setPointsGoal}
                 placeholder={t('classPointsGoalPlaceholder')}
-                placeholderTextColor="#94a3b8"
+                placeholderTextColor={Colors.outline}
                 keyboardType="number-pad"
                 textAlign="right"
                 style={AS.inputSmall}
@@ -483,7 +485,7 @@ export default function AdminClassesScreen() {
                 accessibilityLabel="שמור כיתה"
                 accessibilityState={{ disabled: !canSave || saving }}
               >
-                {saving ? <ActivityIndicator color="#fff" /> : <Text style={AS.saveBtnText}>{t('save')}</Text>}
+                {saving ? <ActivityIndicator color={Colors.primaryDark} /> : <Text style={AS.saveBtnText}>{t('save')}</Text>}
               </TouchableOpacity>
               <TouchableOpacity onPress={closeClassModal} style={[AS.cancelBtn, webPointer]} accessibilityRole="button" accessibilityLabel="ביטול">
                 <Text style={AS.cancelBtnText}>{t('cancel')}</Text>
@@ -515,8 +517,8 @@ const S = StyleSheet.create({
   },
   pillOn:  { backgroundColor: Colors.primary, borderColor: Colors.primary },
   pillOff: { backgroundColor: Colors.surface, borderColor: Colors.border },
-  pillText: { fontSize: 16, fontWeight: '700', fontFamily: 'Baloo2_700Bold' } as any,
-  pillTextOn:  { color: '#fff' },
+  pillText: { fontSize: 16, fontWeight: '700', fontFamily: 'Fredoka_700Bold' } as any,
+  pillTextOn:  { color: Colors.primaryDark },
   pillTextOff: { color: Colors.muted },
 
   // Preview
@@ -525,11 +527,11 @@ const S = StyleSheet.create({
     borderRadius: 12, padding: 16, alignItems: 'center', gap: 4,
   },
   previewLabel: {
-    color: Colors.primary, fontSize: 12, fontWeight: '600',
+    color: Colors.brand, fontSize: 12, fontWeight: '600',
   } as any,
   previewName: {
-    color: Colors.primary, fontSize: 22, fontWeight: '700',
-    fontFamily: 'Baloo2_700Bold',
+    color: Colors.brand, fontSize: 22, fontWeight: '700',
+    fontFamily: 'Fredoka_700Bold',
   } as any,
   previewEmpty: {
     marginTop: 20, backgroundColor: Colors.surface, borderRadius: 12,
@@ -537,7 +539,7 @@ const S = StyleSheet.create({
     borderStyle: 'dashed',
   },
   previewEmptyText: {
-    color: '#94A3B8', fontSize: 13, textAlign: 'center', writingDirection: 'rtl',
+    color: Colors.outline, fontSize: 13, textAlign: 'center', writingDirection: 'rtl',
   } as any,
 
   // Class list row
@@ -548,10 +550,10 @@ const S = StyleSheet.create({
   },
   classCircleText: {
     fontSize: 18, fontWeight: '700',
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
   } as any,
   classGoalSub: {
-    color: '#64748b', fontSize: 12, marginTop: 2, textAlign: 'right', writingDirection: 'rtl',
+    color: Colors.outline, fontSize: 12, marginTop: 2, textAlign: 'right', writingDirection: 'rtl',
   } as any,
 
   // Stepper
@@ -559,10 +561,10 @@ const S = StyleSheet.create({
     width: 34, height: 34, borderRadius: 8, alignItems: 'center', justifyContent: 'center',
     backgroundColor: Colors.primaryLight, borderWidth: 1, borderColor: Colors.primary,
   },
-  stepBtnText: { color: Colors.primary, fontSize: 18, fontWeight: '700', lineHeight: 22 } as any,
+  stepBtnText: { color: Colors.brand, fontSize: 18, fontWeight: '700', lineHeight: 22 } as any,
   stepCount: {
     minWidth: 28, textAlign: 'center', fontSize: 16, fontWeight: '700',
-    color: '#1e293b', fontFamily: 'Baloo2_700Bold',
+    color: Colors.text, fontFamily: 'Fredoka_700Bold',
   } as any,
 
   // Grade row (bulk sheet)
@@ -575,10 +577,10 @@ const S = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   gradeCircleText: {
-    fontSize: 16, fontWeight: '700', fontFamily: 'Baloo2_700Bold',
+    fontSize: 16, fontWeight: '700', fontFamily: 'Fredoka_700Bold',
   } as any,
   gradeNamesText: {
-    flex: 1, color: '#64748b', fontSize: 13, textAlign: 'right', writingDirection: 'rtl',
+    flex: 1, color: Colors.outline, fontSize: 13, textAlign: 'right', writingDirection: 'rtl',
   } as any,
 
   // Bulk preview
@@ -587,12 +589,12 @@ const S = StyleSheet.create({
     borderRadius: 14, padding: 14, borderWidth: 1, borderColor: Colors.border,
   },
   bulkSummaryNew: { color: Colors.success, fontSize: 13, fontWeight: '700' } as any,
-  bulkSummarySkip: { color: '#94a3b8', fontSize: 13, fontWeight: '600' } as any,
+  bulkSummarySkip: { color: Colors.outline, fontSize: 13, fontWeight: '600' } as any,
   bulkChip: {
-    backgroundColor: '#ECFDF5', borderRadius: 8,
-    paddingHorizontal: 10, paddingVertical: 4, borderWidth: 1, borderColor: '#6EE7B7',
+    backgroundColor: Colors.successSurface, borderRadius: 8,
+    paddingHorizontal: 10, paddingVertical: 4, borderWidth: 1, borderColor: Colors.successLight,
   },
   bulkChipSkip: { backgroundColor: Colors.surface, borderColor: Colors.border },
-  bulkChipText: { color: '#065f46', fontSize: 13, fontWeight: '600' } as any,
-  bulkChipTextSkip: { color: '#94a3b8' } as any,
+  bulkChipText: { color: Colors.success, fontSize: 13, fontWeight: '600' } as any,
+  bulkChipTextSkip: { color: Colors.outline } as any,
 });

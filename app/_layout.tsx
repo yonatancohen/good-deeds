@@ -10,8 +10,9 @@ import * as ExpoSplashScreen from 'expo-splash-screen';
 import { AppSplash, SPLASH_BG } from '@/components/AppSplash';
 import { SwipeBackGesture } from '@/components/SwipeBackGesture';
 import { useBreakpoint } from '@/lib/responsive';
-import { useFonts, Baloo2_700Bold, Baloo2_600SemiBold, Baloo2_400Regular } from '@expo-google-fonts/baloo-2';
-import { Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold } from '@expo-google-fonts/nunito';
+import { useFonts, Fredoka_600SemiBold, Fredoka_700Bold } from '@expo-google-fonts/fredoka';
+import { Assistant_400Regular, Assistant_600SemiBold, Assistant_700Bold } from '@expo-google-fonts/assistant';
+import { Colors } from '@/lib/colors';
 import { injectWebCSS } from '@/lib/injectWebCSS';
 import '@/lib/i18n';
 import { ConfirmProvider } from '@/components/ConfirmDialog';
@@ -29,12 +30,11 @@ export default function RootLayout() {
   const [splashHidden, setSplashHidden] = useState(false);
 
   const [fontsLoaded] = useFonts({
-    Baloo2_700Bold,
-    Baloo2_600SemiBold,
-    Baloo2_400Regular,
-    Nunito_400Regular,
-    Nunito_600SemiBold,
-    Nunito_700Bold,
+    Fredoka_700Bold,
+    Fredoka_600SemiBold,
+    Assistant_400Regular,
+    Assistant_600SemiBold,
+    Assistant_700Bold,
   });
 
   // On web, width can be 0 on first paint — treat as mobile so we don't flash app UI before splash.
@@ -53,7 +53,7 @@ export default function RootLayout() {
     }
   }, [showSplash, fontsLoaded]);
 
-  const appBg = Platform.OS === 'web' ? '#f0e8df' : '#fff8f2';
+  const appBg = Colors.bg;
 
   return (
     <GestureHandlerRootView

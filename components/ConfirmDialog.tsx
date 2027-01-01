@@ -6,23 +6,33 @@
  * Usage:
  *   1. Wrap your app with <ConfirmProvider />
  *   2. Call confirmAction(title, message, onConfirm) anywhere
+ *      or Alert.alert(title, message) from '@/lib/alert' for a one-button notice
  */
 import React, {
-  createContext, useContext, useEffect, useRef, useState,
+  useEffect, useRef, useState,
 } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet,
+  View, TouchableOpacity, StyleSheet,
   Modal, Animated, Platform,
 } from 'react-native';
+import { Text } from '@/components/Text';
 import { Colors } from '@/components/ui';
-import { TriangleAlert } from 'lucide-react-native';
+import { CircleCheck, Info, TriangleAlert } from 'lucide-react-native';
 import { shadow } from '@/lib/shadow';
 import { HEBREW_ROW, HEADER_ROW } from '@/lib/rtlLayout';
 
 // ── Module-level bridge (imperative API) ─────────────────────────────────────
-type ShowFn = (title: string, message: string, confirmLabel: string) => Promise<boolean>;
+type DialogKind = 'confirm' | 'error' | 'success' | 'info';
+
+interface DialogRequest {
+  kind: DialogKind;
+  title: string;
+  message: string;
+  buttonLabel: string;
+}
+
+type ShowFn = (request: DialogRequest) => Promise<boolean>;
 let _show: ShowFn | null = null;
-export function _registerConfirmDialog(fn: ShowFn) { _show = fn; }
 
 export async function webConfirm(
   title: string,
@@ -30,102 +40,134 @@ export async function webConfirm(
   confirmLabel = 'מחיקה',
 ): Promise<boolean> {
   if (!_show) return false;
-  return _show(title, message, confirmLabel);
+  return _show({ kind: 'confirm', title, message, buttonLabel: confirmLabel });
 }
 
-// ── Context ───────────────────────────────────────────────────────────────────
-interface DialogState {
-  visible: boolean;
-  title: string;
-  message: string;
-  confirmLabel: string;
+/** One-button notice. Resolves once it is closed. */
+export async function webNotice(
+  title: string,
+  message: string,
+  buttonLabel = 'אישור',
+): Promise<void> {
+  if (!_show) return;
+  // The system alerts put an emoji in the title; here the icon says it.
+  const kind = title.startsWith('✅')
+    ? 'success'
+    : title.startsWith('⚠️') || title === 'שגיאה' ? 'error' : 'info';
+  await _show({ kind, title: title.replace(/^(✅|⚠️)\s*/u, ''), message, buttonLabel });
 }
 
-const HIDDEN: DialogState = { visible: false, title: '', message: '', confirmLabel: 'מחיקה' };
+const ICONS = {
+  confirm: { Icon: TriangleAlert, color: Colors.danger, bg: Colors.dangerLight },
+  error:   { Icon: TriangleAlert, color: Colors.danger, bg: Colors.dangerLight },
+  success: { Icon: CircleCheck, color: Colors.success, bg: Colors.successLight },
+  info:    { Icon: Info, color: Colors.brand, bg: Colors.surface },
+};
+
+// ── Provider ──────────────────────────────────────────────────────────────────
+interface QueuedDialog extends DialogRequest {
+  id: number;
+  resolve: (confirmed: boolean) => void;
+}
 
 export function ConfirmProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState<DialogState>(HIDDEN);
-  const resolveRef = useRef<((v: boolean) => void) | null>(null);
-  const fadeAnim  = useRef(new Animated.Value(0)).current;
-  const scaleAnim = useRef(new Animated.Value(0.92)).current;
+  // A queue, so a message raised while another is open is not lost.
+  const [queue, setQueue] = useState<QueuedDialog[]>([]);
+  const nextId = useRef(0);
+  const current = queue[0];
 
   // Only register on web — native uses Alert.alert directly
   useEffect(() => {
     if (Platform.OS !== 'web') return;
-    _registerConfirmDialog((title, message, confirmLabel) => {
-      return new Promise<boolean>((resolve) => {
-        resolveRef.current = resolve;
-        setState({ visible: true, title, message, confirmLabel });
+    _show = (request) =>
+      new Promise<boolean>((resolve) => {
+        const id = nextId.current++;
+        setQueue((prev) => [...prev, { ...request, id, resolve }]);
       });
-    });
+    return () => { _show = null; };
   }, []);
 
-  useEffect(() => {
-    if (state.visible) {
-      Animated.parallel([
-        Animated.timing(fadeAnim,  { toValue: 1, duration: 180, useNativeDriver: true }),
-        Animated.spring(scaleAnim, { toValue: 1, tension: 260, friction: 24, useNativeDriver: true }),
-      ]).start();
-    } else {
-      fadeAnim.setValue(0);
-      scaleAnim.setValue(0.92);
-    }
-  }, [state.visible]);
-
-  function respond(result: boolean) {
-    resolveRef.current?.(result);
-    setState(HIDDEN);
+  function respond(dialog: QueuedDialog, result: boolean) {
+    setQueue((prev) => prev.filter((d) => d.id !== dialog.id));
+    dialog.resolve(result);
   }
 
   return (
     <>
       {children}
-      {Platform.OS === 'web' && (
-        <Modal
-          visible={state.visible}
-          transparent
-          animationType="none"
-          onRequestClose={() => respond(false)}
-        >
-          {/* Overlay */}
-          <Animated.View style={[S.overlay, { opacity: fadeAnim }]}>
-            <TouchableOpacity style={S.overlayTouch} activeOpacity={1} onPress={() => respond(false)} />
-
-            {/* Card */}
-            <Animated.View style={[S.card, { opacity: fadeAnim, transform: [{ scale: scaleAnim }] }]}>
-              {/* Icon */}
-              <View style={S.iconWrap}>
-                <TriangleAlert size={26} color={Colors.danger} />
-              </View>
-
-              {/* Text */}
-              <Text style={S.title}>{state.title}</Text>
-              {!!state.message && <Text style={S.message}>{state.message}</Text>}
-
-              {/* Buttons */}
-              <View style={S.btns}>
-                <TouchableOpacity
-                  onPress={() => respond(false)}
-                  style={S.btnCancel}
-                  accessibilityRole="button"
-                  accessibilityLabel="ביטול"
-                >
-                  <Text style={S.btnCancelText}>ביטול</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => respond(true)}
-                  style={S.btnConfirm}
-                  accessibilityRole="button"
-                  accessibilityLabel={state.confirmLabel}
-                >
-                  <Text style={S.btnConfirmText}>{state.confirmLabel}</Text>
-                </TouchableOpacity>
-              </View>
-            </Animated.View>
-          </Animated.View>
-        </Modal>
+      {/* Mounted only while open: web modals stack in mount order, so this lands above any open sheet. */}
+      {current && (
+        <Dialog key={current.id} dialog={current} onRespond={(result) => respond(current, result)} />
       )}
     </>
+  );
+}
+
+function Dialog({ dialog, onRespond }: { dialog: DialogRequest; onRespond: (result: boolean) => void }) {
+  const fadeAnim  = useRef(new Animated.Value(0)).current;
+  const scaleAnim = useRef(new Animated.Value(0.92)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeAnim,  { toValue: 1, duration: 180, useNativeDriver: true }),
+      Animated.spring(scaleAnim, { toValue: 1, tension: 260, friction: 24, useNativeDriver: true }),
+    ]).start();
+  }, []);
+
+  const isConfirm = dialog.kind === 'confirm';
+  const { Icon, color, bg } = ICONS[dialog.kind];
+
+  return (
+    <Modal visible transparent animationType="none" onRequestClose={() => onRespond(false)}>
+      {/* Overlay */}
+      <Animated.View style={[S.overlay, { opacity: fadeAnim }]}>
+        <TouchableOpacity
+          style={S.overlayTouch}
+          activeOpacity={1}
+          onPress={() => onRespond(false)}
+          accessible={false}
+        />
+
+        {/* Card */}
+        <Animated.View
+          accessibilityRole="alert"
+          style={[S.card, { opacity: fadeAnim, transform: [{ scale: scaleAnim }] }]}
+        >
+          {/* Icon */}
+          <View style={[S.iconWrap, { backgroundColor: bg }]}>
+            <Icon size={26} color={color} />
+          </View>
+
+          {/* Text */}
+          {!!dialog.title && <Text style={S.title}>{dialog.title}</Text>}
+          {!!dialog.message && (
+            <Text style={[S.message, !dialog.title && S.messageOnly]}>{dialog.message}</Text>
+          )}
+
+          {/* Buttons */}
+          <View style={S.btns}>
+            {isConfirm && (
+              <TouchableOpacity
+                onPress={() => onRespond(false)}
+                style={S.btnCancel}
+                accessibilityRole="button"
+                accessibilityLabel="ביטול"
+              >
+                <Text style={S.btnCancelText}>ביטול</Text>
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity
+              onPress={() => onRespond(true)}
+              style={[S.btnConfirm, !isConfirm && S.btnOk]}
+              accessibilityRole="button"
+              accessibilityLabel={dialog.buttonLabel}
+            >
+              <Text style={[S.btnConfirmText, !isConfirm && S.btnOkText]}>{dialog.buttonLabel}</Text>
+            </TouchableOpacity>
+          </View>
+        </Animated.View>
+      </Animated.View>
+    </Modal>
   );
 }
 
@@ -133,7 +175,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
 const S = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(15,23,42,0.45)',
+    backgroundColor: 'rgba(42,11,61,0.45)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -148,40 +190,42 @@ const S = StyleSheet.create({
     paddingTop: 28,
     paddingBottom: 20,
     alignItems: 'center',
-    ...shadow('#0f172a', 16, 32, 0.18, 24),
+    ...shadow(Colors.text, 16, 32, 0.18, 24),
   },
   iconWrap: {
     width: 56, height: 56, borderRadius: 16,
-    backgroundColor: '#FEF2F2',
     alignItems: 'center', justifyContent: 'center',
     marginBottom: 16,
   },
   title: {
-    fontSize: 17, fontWeight: '700', color: '#0f172a',
+    fontSize: 17, fontWeight: '700', color: Colors.text,
     textAlign: 'center', marginBottom: 8,
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
   } as any,
   message: {
-    fontSize: 14, color: '#64748b',
+    fontSize: 14, color: Colors.outline,
     textAlign: 'center', lineHeight: 20,
     marginBottom: 4,
   } as any,
+  messageOnly: { fontSize: 16, lineHeight: 23, fontWeight: '600', color: Colors.text } as any,
   btns: {
     flexDirection: HEADER_ROW, gap: 10, marginTop: 22, width: '100%',
   },
   btnCancel: {
     flex: 1, height: 46, borderRadius: 12,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.surface,
     alignItems: 'center', justifyContent: 'center',
   },
   btnCancelText: {
-    fontSize: 15, fontWeight: '600', color: '#475569',
+    fontSize: 15, fontWeight: '600', color: Colors.outline,
   } as any,
   btnConfirm: {
     flex: 1, height: 46, borderRadius: 12,
     backgroundColor: Colors.danger,
     alignItems: 'center', justifyContent: 'center',
   },
+  btnOk: { backgroundColor: Colors.primary },
+  btnOkText: { color: Colors.primaryDark },
   btnConfirmText: {
     fontSize: 15, fontWeight: '700', color: '#fff',
   } as any,

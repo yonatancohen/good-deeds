@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
   StyleSheet,
   Platform,
   type ViewStyle,
   type TextStyle,
 } from 'react-native';
+import { Text } from '@/components/Text';
 import { X } from 'lucide-react-native';
 import { Colors } from '@/lib/colors';
 import { dismissPromo, isPromoDismissed, type PromoId } from '@/lib/promoDismiss';
@@ -27,16 +27,16 @@ const VARIANTS: Record<PromoBannerVariant, VariantStyle> = {
       backgroundColor: Colors.successSurface,
       borderColor: Colors.successLight,
     },
-    iconWrap: { backgroundColor: '#DCFCE7' },
+    iconWrap: { backgroundColor: Colors.successSurface },
     text: { color: Colors.success },
   },
   accent: {
     banner: {
-      backgroundColor: '#FFF0EB',
-      borderColor: '#FFD4C4',
+      backgroundColor: Colors.primaryLight,
+      borderColor: Colors.border,
     },
-    iconWrap: { backgroundColor: '#FFE4D9' },
-    text: { color: Colors.accent },
+    iconWrap: { backgroundColor: Colors.primaryLight },
+    text: { color: Colors.primaryDark },
   },
 };
 

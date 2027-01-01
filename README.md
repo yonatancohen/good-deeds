@@ -228,9 +228,8 @@ For **standalone-app** behavior (real `.apk` on Android, no Expo Go needed), run
 | `EXPO_PUBLIC_SUPABASE_URL` | `.env` locally; Vercel **Production + Preview** env vars |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | `.env` locally; Vercel **Production + Preview** env vars |
 | `EXPO_PUBLIC_SITE_URL` | `.env` locally; Vercel **Production + Preview** (production URL for auth/invite links) |
-| `EXPO_PUBLIC_TEACHER_DEFAULT_PASSWORD` | Optional override — default is `Bi123456` for all new teacher invites |
 
-The `EXPO_PUBLIC_` prefix is required — Expo only exposes vars with that prefix to the client bundle.
+The `EXPO_PUBLIC_` prefix is required — Expo only exposes vars with that prefix to the client bundle. That makes them public, so never put a secret there. The default teacher password is set in the app under Settings.
 
 ## Project structure
 

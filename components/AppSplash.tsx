@@ -45,7 +45,7 @@ export function AppSplash({ ready, onHidden }: AppSplashProps) {
       opacity.value = withTiming(0, { duration: FADE_OUT_MS }, (done) => {
         if (done) runOnJS(finish)();
       });
-      scale.value = withTiming(1.02, { duration: FADE_OUT_MS });
+      scale.value = withTiming(1.14, { duration: FADE_OUT_MS });
     }, hold);
 
     return () => clearTimeout(timer);

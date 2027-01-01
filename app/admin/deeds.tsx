@@ -2,16 +2,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   View,
-  Text,
-  TextInput,
   TouchableOpacity,
   ActivityIndicator,
   ScrollView,
-  Alert,
   StyleSheet,
   Platform,
   useWindowDimensions,
 } from 'react-native';
+import { Alert } from '@/lib/alert';
+import { Text, TextInput } from '@/components/Text';
 import PrimarySwitch from '@/components/PrimarySwitch';
 import AdminSheet from '@/components/AdminSheet';
 import { BookOpen, Pencil, Trash2, Plus, ChevronRight, Sparkles } from 'lucide-react-native';
@@ -53,7 +52,7 @@ const DEED_SCHEME_ACTIVE: DeedScheme = {
 const INACTIVE_SCHEME: DeedScheme = {
   bg: '#fff',
   text: Colors.muted,
-  sub: '#94a3b8',
+  sub: Colors.outline,
   bubble: Colors.surface,
   icon: Colors.surface,
   thumbOn: Colors.primaryDark,
@@ -285,21 +284,21 @@ export default function AdminDeedsScreen() {
       </View>
 
       {loading ? (
-        <ActivityIndicator size="large" color={Colors.primary} style={{ marginTop: 48 }} accessibilityLabel="טוען" />
+        <ActivityIndicator size="large" color={Colors.brand} style={{ marginTop: 48 }} accessibilityLabel="טוען" />
       ) : (
         <ScrollView style={AS.list} contentContainerStyle={listPad}>
           <View style={pageContent}>
             <DismissiblePromoBanner
               promoId={PROMO_IDS.adminDeeds}
               variant="accent"
-              icon={<Sparkles size={18} color={Colors.accent} />}
+              icon={<Sparkles size={18} color={Colors.brand} />}
             >
               {`מעשים טובים הם הפעולות שהמורה בוחר כשנותן נקודות.\nכל מעשה מקבל ערך 1–10. ניתן להשבית ללא מחיקה.`}
             </DismissiblePromoBanner>
 
             {deeds.length === 0 ? (
               <View style={AS.emptyWrap}>
-                <View style={[AS.emptyIcon, { backgroundColor: '#FEF3C7' }]}><BookOpen size={28} color="#D97706" /></View>
+                <View style={[AS.emptyIcon, { backgroundColor: Colors.warningSurface }]}><BookOpen size={28} color={Colors.warning} /></View>
                 <Text style={AS.emptyTitle}>אין מעשים טובים עדיין</Text>
                 <Text style={AS.emptyHint}>לחץ על "+ הוספה" כדי להוסיף.</Text>
               </View>
@@ -331,7 +330,7 @@ export default function AdminDeedsScreen() {
 
         <Text style={AS.fieldLabel}>{t('deedName')}</Text>
         <Text style={AS.fieldHint}>{t('deedNameHint')}</Text>
-        <TextInput value={name} onChangeText={setName} placeholder="עזרה לחבר" placeholderTextColor="#94a3b8" textAlign="right" style={AS.input} accessibilityLabel="שם המעשה" />
+        <TextInput value={name} onChangeText={setName} placeholder="עזרה לחבר" placeholderTextColor={Colors.outline} textAlign="right" style={AS.input} accessibilityLabel="שם המעשה" />
 
         <Text style={AS.fieldLabel}>{t('deedAmount')}</Text>
         <Text style={AS.fieldHint}>{t('deedAmountHint')}</Text>
@@ -355,7 +354,7 @@ export default function AdminDeedsScreen() {
 
         <View style={AS.sheetBtns}>
           <TouchableOpacity onPress={handleSave} disabled={saving} style={[saving ? AS.saveBtnDisabled : AS.saveBtn, webPointer]} accessibilityRole="button" accessibilityLabel="שמור">
-            {saving ? <ActivityIndicator color="#fff" /> : <Text style={AS.saveBtnText}>{t('save')}</Text>}
+            {saving ? <ActivityIndicator color={Colors.primaryDark} /> : <Text style={AS.saveBtnText}>{t('save')}</Text>}
           </TouchableOpacity>
           <TouchableOpacity onPress={closeDeedModal} style={[AS.cancelBtn, webPointer]} accessibilityRole="button" accessibilityLabel="ביטול">
             <Text style={AS.cancelBtnText}>{t('cancel')}</Text>
@@ -377,8 +376,8 @@ const S = StyleSheet.create({
     minHeight: 168,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(212,197,171,0.4)',
-    ...shadow('#785900', 0, 8, 0.05, 12),
+    borderColor: 'rgba(217,194,232,0.4)',
+    ...shadow(Colors.brandDeep, 0, 8, 0.05, 12),
   },
   cubeDesktop: { minHeight: 180 },
   cubeInactive: {
@@ -386,7 +385,7 @@ const S = StyleSheet.create({
     borderColor: Colors.border,
     borderStyle: 'dashed',
     opacity: 0.88,
-    ...shadow('#785900', 0, 6, 0.06, 2),
+    ...shadow(Colors.brandDeep, 0, 6, 0.06, 2),
   },
 
   cubeTop: {
@@ -415,11 +414,11 @@ const S = StyleSheet.create({
   },
   cubeActionDanger: {
     backgroundColor: '#fff',
-    borderColor: 'rgba(186,26,26,0.15)',
+    borderColor: 'rgba(194,32,63,0.15)',
   },
   cubeActionDangerMuted: {
     backgroundColor: Colors.dangerLight,
-    borderColor: 'rgba(186,26,26,0.12)',
+    borderColor: 'rgba(194,32,63,0.12)',
   },
 
   cubeBody: {
@@ -433,14 +432,14 @@ const S = StyleSheet.create({
   pointsText: {
     fontSize: 32,
     fontWeight: '700',
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
     lineHeight: 38,
     color: Colors.primaryDark,
   } as any,
   cubeName: {
     fontSize: 18,
     fontWeight: '700',
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
     textAlign: 'center',
     writingDirection: 'rtl',
     lineHeight: 24,
@@ -474,5 +473,5 @@ const S = StyleSheet.create({
   amtBtnInactive: { backgroundColor: '#fff', borderColor: Colors.border },
   amtBtnText: { fontWeight: '700', fontSize: 15 } as any,
   amtBtnTextActive:   { color: Colors.primaryDark },
-  amtBtnTextInactive: { color: '#334155' },
+  amtBtnTextInactive: { color: Colors.text },
 });

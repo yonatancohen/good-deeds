@@ -130,7 +130,6 @@ This is what you'll run after a feature is ready: it deploys the web build to Ve
 | `EXPO_PUBLIC_SUPABASE_URL` | Expo app (web + native) | `.env` locally, Vercel env vars in prod |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Expo app (web + native) | `.env` locally, Vercel env vars in prod |
 | `EXPO_PUBLIC_SITE_URL` | Auth email redirect links | `.env` locally, Vercel env vars in prod |
-| `EXPO_PUBLIC_TEACHER_DEFAULT_PASSWORD` | Optional fixed password for new teacher invites | `.env` / Vercel only (never commit) |
 
 > The `EXPO_PUBLIC_` prefix is required — it's how Expo exposes vars to the client bundle.
 > Never put secrets here — only the public anon key. Server-only secrets stay on Supabase.
@@ -178,15 +177,7 @@ Set the same origin in Vercel env:
 EXPO_PUBLIC_SITE_URL=https://good-omega-three.vercel.app
 ```
 
-Optional — override the built-in school password (`Bi123456`) for **new** teacher invites:
-
-```bash
-EXPO_PUBLIC_TEACHER_DEFAULT_PASSWORD=your-school-password
-```
-
-By default every new teacher is created with `Bi123456`. Teachers can sign in immediately with email + that password. Use the mail icon on the teachers page to send (or **resend**) a set-password link anytime.
-
-Add the same variable in Vercel only if you override it. **Do not commit a custom password to git** — set overrides only in `.env` / Vercel.
+Default teacher password: an admin sets it in the app under **Settings** (needs migration `011_teacher_default_password.sql`). New teachers can then sign in right away with their email and that password. Only its hash is stored. If it isn't set, new teachers get an email link to choose a password. Use the mail icon on the teachers page to send (or **resend**) that link anytime.
 
 ### 2. Confirm email setting
 
@@ -201,7 +192,7 @@ Default mail is sent from `noreply@mail.supabase.io` and often lands in **junk**
 
 1. Turn **Confirm email** OFF (fewer surprise auth emails).
 2. Configure **Custom SMTP** under **Project Settings → Authentication** using a school domain (Google Workspace / Microsoft 365 / SendGrid). This is the real fix for deliverability.
-3. Prefer sharing the school default password (`Bi123456`) for first login; use the teachers-page mail icon only when a teacher needs a reset link (you can resend anytime).
+3. Prefer sharing the school password (set under Settings) for first login; use the teachers-page mail icon only when a teacher needs a reset link (you can resend anytime).
 
 ### 4. Auth logs
 
@@ -211,11 +202,11 @@ Default mail is sent from `noreply@mail.supabase.io` and often lands in **junk**
 
 Re-inviting the same email sends a **password recovery** email instead of creating a duplicate user. If the teacher still cannot log in, use **Forgot password** on the login screen (after redirect URLs are fixed).
 
-### 6. Reset existing teacher passwords to `Bi123456`
+### 6. Reset existing teacher passwords to the school password
 
-1. Run migration `supabase/migrations/009_admin_reset_teacher_passwords.sql` in the Supabase **SQL Editor** (or `supabase db push`).
+1. Run migration `supabase/migrations/011_teacher_default_password.sql` in the Supabase **SQL Editor** (or `supabase db push`).
 2. In the app: **Admin → Teachers → "אפס סיסמאות"** (or the key icon on one teacher).
-3. Admins are never changed. Teachers must sign in again with email + `Bi123456`.
+3. Admins are never changed. Teachers must sign in again with email + the school password.
 
 ---
 

@@ -1,8 +1,10 @@
 import React, { useCallback, useState, useEffect, useRef, useLayoutEffect } from 'react';
 import {
-  View, Text, TouchableOpacity, ScrollView,
-  Platform, StyleSheet, Image, ActivityIndicator, Alert,
+  View, TouchableOpacity, ScrollView,
+  Platform, StyleSheet, Image, ActivityIndicator,
 } from 'react-native';
+import { Alert } from '@/lib/alert';
+import { Text } from '@/components/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
 import {
@@ -23,6 +25,7 @@ import { useBreakpoint } from '@/lib/responsive';
 import { AS, useAdminLayout } from '@/lib/adminStyles';
 import { shadow } from '@/lib/shadow';
 import { DepthShell } from '@/lib/DepthShell';
+import { lipColor } from '@/lib/cardDepth';
 import { confirmAction } from '@/lib/confirm';
 import { HEBREW_ROW, HEADER_ROW } from '@/lib/rtlLayout';
 import type { Tables } from '@/types/supabase';
@@ -58,12 +61,12 @@ interface MenuTile {
 
 const MENU: MenuTile[] = [
   { Icon: Building2,     label: 'כיתות',        description: 'הוספה, עריכה ומחיקה של כיתות',             route: '/admin/classes',     iconBg: Colors.secondary, iconColor: '#ffffff' },
-  { Icon: GraduationCap, label: 'כיתות ותלמידים', description: 'צפייה, הוספה ומחיקה של תלמידים לפי כיתה', route: '/admin/students',    iconBg: '#6366F1',        iconColor: '#ffffff' },
-  { Icon: UserCheck,     label: 'מורים',         description: 'ניהול מורים והזמנת מורים חדשים',             route: '/admin/teachers',    iconBg: Colors.salmon,    iconColor: '#ffffff' },
-  { Icon: BookOpen,      label: 'מעשים טובים',  description: 'ניהול רשימת המעשים הטובים ושוויהם',          route: '/admin/deeds',       iconBg: Colors.accent,    iconColor: '#ffffff' },
-  { Icon: Gift,          label: 'פרסים',         description: 'ניהול רשימת הפרסים שכיתה יכולה לזכות בהם',   route: '/admin/gifts',       iconBg: Colors.success,   iconColor: '#ffffff' },
-  { Icon: Trophy,        label: 'מתנות לכיתה',   description: 'רישום מתנה לכיתה שהגיעה למטרה',               route: '/admin/redemptions', iconBg: Colors.primary,   iconColor: '#ffffff' },
-  { Icon: ClipboardList, label: 'יומן זיכויים', description: 'צפייה, עריכה ומחיקה של כל הזיכויים',          route: '/admin/credit-log',  iconBg: '#0EA5E9',        iconColor: '#ffffff' },
+  { Icon: GraduationCap, label: 'כיתות ותלמידים', description: 'צפייה, הוספה ומחיקה של תלמידים לפי כיתה', route: '/admin/students',    iconBg: '#6DB6F0',        iconColor: Colors.primaryDark },
+  { Icon: UserCheck,     label: 'מורים',         description: 'ניהול מורים והזמנת מורים חדשים',             route: '/admin/teachers',    iconBg: Colors.salmon,    iconColor: Colors.primaryDark },
+  { Icon: BookOpen,      label: 'מעשים טובים',  description: 'ניהול רשימת המעשים הטובים ושוויהם',          route: '/admin/deeds',       iconBg: '#FFA36E',        iconColor: Colors.primaryDark },
+  { Icon: Gift,          label: 'פרסים',         description: 'ניהול רשימת הפרסים שכיתה יכולה לזכות בהם',   route: '/admin/gifts',       iconBg: Colors.mint,      iconColor: Colors.primaryDark },
+  { Icon: Trophy,        label: 'מתנות לכיתה',   description: 'רישום מתנה לכיתה שהגיעה למטרה',               route: '/admin/redemptions', iconBg: Colors.primary,   iconColor: Colors.primaryDark },
+  { Icon: ClipboardList, label: 'יומן זיכויים', description: 'צפייה, עריכה ומחיקה של כל הזיכויים',          route: '/admin/credit-log',  iconBg: '#C795E8',        iconColor: Colors.primaryDark },
   { Icon: Settings,      label: 'הגדרות',        description: 'שם בית הספר, שנת לימודים ומטרת נקודות',      route: '/admin/settings',    iconBg: Colors.peach,     iconColor: Colors.primaryDark },
 ];
 
@@ -146,7 +149,7 @@ function PendingRedemptionCard({
     <DepthShell depth={5} borderRadius={20} hovered={hovered} outerStyle={S.pendingOuter} {...hoverProps}>
       <View style={S.pendingTile}>
           <View style={[S.tileIconCircle, S.pendingIconCircle, { backgroundColor: Colors.primary }]}>
-            <Trophy size={24} color="#ffffff" />
+            <Trophy size={24} color={Colors.primaryDark} />
           </View>
           <View style={S.pendingTileText}>
             <Text style={S.pendingTitle} numberOfLines={1}>
@@ -167,7 +170,7 @@ function PendingRedemptionCard({
 function FulfillBtn({ onPress, disabled }: { onPress: () => void; disabled: boolean }) {
   const [pressed, setPressed] = useState(false);
   return (
-    <DepthShell depth={3} borderRadius={16} pressed={pressed} flat>
+    <DepthShell depth={3} borderRadius={16} pressed={pressed} flat color={lipColor(Colors.primary)}>
       <TouchableOpacity
         onPress={onPress}
         onPressIn={() => setPressed(true)}
@@ -435,7 +438,7 @@ export default function AdminHomeScreen() {
     return (
       <View style={[S.statsRow, isDesktop && S.statsRowDesktop, isLarge && S.statsRowLarge]}>
         <ScrollReveal index={0} style={S.statOuter}>
-          <DepthShell depth={4} borderRadius={14} outerStyle={{ flex: 1 }}>
+          <DepthShell depth={4} borderRadius={14} outerStyle={{ flex: 1 }} color={lipColor(Colors.primary)}>
             <View style={[S.statCard, S.statCardPrimary, isDesktop && S.statCardDesktop]}>
               <Star size={isDesktop ? 36 : 26} color={Colors.primaryDark} />
               {statsLoading ? (
@@ -450,17 +453,17 @@ export default function AdminHomeScreen() {
           </DepthShell>
         </ScrollReveal>
         <ScrollReveal index={1} style={S.statOuter}>
-          <DepthShell depth={4} borderRadius={14} outerStyle={{ flex: 1 }}>
+          <DepthShell depth={4} borderRadius={14} outerStyle={{ flex: 1 }} color={lipColor(Colors.secondaryLight)}>
             <View style={[S.statCard, S.statCardSecondary, isDesktop && S.statCardDesktop]}>
-              <School size={isDesktop ? 36 : 26} color="#003e73" />
+              <School size={isDesktop ? 36 : 26} color={Colors.primaryDark} />
               {statsLoading ? (
-                <ActivityIndicator size="small" color="#003e73" style={{ marginVertical: 8 }} />
+                <ActivityIndicator size="small" color={Colors.primaryDark} style={{ marginVertical: 8 }} />
               ) : (
-                <Text style={[S.statValue, isDesktop && S.statValueDesktop, { color: '#003e73' }]}>
+                <Text style={[S.statValue, isDesktop && S.statValueDesktop, { color: Colors.primaryDark }]}>
                   {activeClasses}
                 </Text>
               )}
-              <Text style={[S.statLabel, { color: '#003e73' }]}>כיתות פעילות</Text>
+              <Text style={[S.statLabel, { color: Colors.primaryDark }]}>כיתות פעילות</Text>
             </View>
           </DepthShell>
         </ScrollReveal>
@@ -490,7 +493,7 @@ export default function AdminHomeScreen() {
         {pendingLoading ? (
           <ActivityIndicator
             size="small"
-            color={Colors.primary}
+            color={Colors.brand}
             style={{ marginVertical: 16 }}
             accessibilityLabel="טוען מתנות ממתינות"
           />
@@ -590,7 +593,7 @@ export default function AdminHomeScreen() {
         </View>
 
         {statsLoading ? (
-          <ActivityIndicator size="small" color={Colors.primary} style={{ marginVertical: 24 }} />
+          <ActivityIndicator size="small" color={Colors.brand} style={{ marginVertical: 24 }} />
         ) : activity.length === 0 ? (
           <Text style={S.activityEmpty}>אין פעילות להצגה עדיין</Text>
         ) : sidebar ? (
@@ -645,7 +648,7 @@ export default function AdminHomeScreen() {
     <SafeAreaView style={S.screen} edges={['top']}>
 
       {/* ── Header ── */}
-      <View style={[AS.header, AS.headerShadow, isDesktop && AS.headerDesktop]}>
+      <View style={[AS.header, isDesktop && AS.headerDesktop]}>
         <View style={[AS.headerInner, pageContent]}>
           <View style={S.headerBrand}>
             <View style={S.headerAvatarWrap}>
@@ -760,7 +763,7 @@ const S = StyleSheet.create({
     fontSize: 17,
     fontWeight: '700',
     color: Colors.primaryDark,
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
     writingDirection: 'rtl',
     textAlign: 'right',
   } as any,
@@ -772,7 +775,7 @@ const S = StyleSheet.create({
   } as any,
   headerActions: { flexDirection: HEADER_ROW, gap: 8 },
   headerBtn: {
-    backgroundColor: Colors.primaryLight,
+    backgroundColor: Colors.card,
     borderRadius: 16,
     paddingHorizontal: 14,
     height: 44,
@@ -784,13 +787,13 @@ const S = StyleSheet.create({
     color: Colors.primaryDark,
     fontSize: 14,
     fontWeight: '700',
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
   } as any,
   headerIconBtn: {
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: Colors.primaryLight,
+    backgroundColor: Colors.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -809,7 +812,7 @@ const S = StyleSheet.create({
     fontSize: 28,
     fontWeight: '700',
     color: Colors.text,
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
     writingDirection: 'rtl',
     textAlign: 'right',
     marginTop: 20,
@@ -820,7 +823,7 @@ const S = StyleSheet.create({
     fontSize: 17,
     fontWeight: '600',
     color: Colors.muted,
-    fontFamily: 'Baloo2_600SemiBold',
+    fontFamily: 'Fredoka_600SemiBold',
     writingDirection: 'rtl',
     textAlign: 'right',
     marginTop: 10,
@@ -830,7 +833,7 @@ const S = StyleSheet.create({
   pageGreetingName: {
     fontWeight: '700',
     color: Colors.primaryDark,
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
   } as any,
   pageGreetingDesktop: {
     fontSize: 22,
@@ -865,7 +868,7 @@ const S = StyleSheet.create({
     fontSize: 24,
     fontWeight: '700',
     color: Colors.primaryDark,
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
     marginTop: 4,
   } as any,
   statValueDesktop: {
@@ -901,7 +904,7 @@ const S = StyleSheet.create({
     fontSize: 18,
     fontWeight: '700',
     color: Colors.text,
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
     writingDirection: 'rtl',
   } as any,
   sectionTitleStandalone: {
@@ -949,7 +952,7 @@ const S = StyleSheet.create({
     color: Colors.text,
     textAlign: 'right',
     writingDirection: 'rtl',
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
   } as any,
   pendingSub: {
     fontSize: 12,
@@ -973,7 +976,7 @@ const S = StyleSheet.create({
     fontWeight: '700',
     color: Colors.primaryDark,
     writingDirection: 'rtl',
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
     textAlign: 'center',
     lineHeight: 18,
     ...(Platform.OS === 'android' ? ({ includeFontPadding: false, textAlignVertical: 'center' } as any) : {}),
@@ -1011,13 +1014,13 @@ const S = StyleSheet.create({
     marginBottom: 12,
     borderWidth: 2,
     borderColor: 'rgba(255,255,255,0.35)',
-    ...shadow('#785900', 3, 8, 0.22, 4),
+    ...shadow(Colors.brandDeep, 3, 8, 0.22, 4),
   },
   tileTitle: {
     fontSize: 15,
     fontWeight: '700',
     color: Colors.text,
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
     writingDirection: 'rtl',
     textAlign: 'center',
     marginBottom: 6,
@@ -1041,7 +1044,7 @@ const S = StyleSheet.create({
     marginBottom: 24,
     flexDirection: 'column',
     overflow: 'hidden',
-    ...shadow('#785900', 0, 8, 0.05, 4),
+    ...shadow(Colors.brandDeep, 0, 8, 0.05, 4),
   },
   activityPanelSidebar: {
     position: 'absolute',
@@ -1062,7 +1065,7 @@ const S = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
     color: Colors.text,
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
     writingDirection: 'rtl',
   } as any,
   activityLink: {
@@ -1079,7 +1082,7 @@ const S = StyleSheet.create({
     writingDirection: 'rtl',
   } as any,
   activityList: {
-    backgroundColor: '#faf2ec',
+    backgroundColor: Colors.surface,
     borderRadius: 16,
     overflow: 'hidden',
   },
@@ -1090,7 +1093,7 @@ const S = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(212,197,171,0.35)',
+    borderBottomColor: 'rgba(217,194,232,0.35)',
   },
   activityDot: { width: 8, height: 8, borderRadius: 4 },
   activityTime: {
@@ -1144,7 +1147,7 @@ const S = StyleSheet.create({
     color: Colors.text,
     textAlign: 'right',
     writingDirection: 'rtl',
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
   } as any,
   timelineSub: {
     fontSize: 12,
@@ -1182,7 +1185,7 @@ const S = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 2,
     borderStyle: 'dashed',
-    borderColor: 'rgba(120,89,0,0.25)',
+    borderColor: 'rgba(87,26,124,0.25)',
     paddingHorizontal: 18,
     paddingVertical: 18,
     flexDirection: HEBREW_ROW,
@@ -1203,7 +1206,7 @@ const S = StyleSheet.create({
     fontWeight: '700',
     color: Colors.primaryDark,
     textAlign: 'right',
-    fontFamily: 'Baloo2_700Bold',
+    fontFamily: 'Fredoka_700Bold',
     writingDirection: 'rtl',
   } as any,
   publicSub: {
