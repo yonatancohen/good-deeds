@@ -3,9 +3,9 @@
  * The loop only runs while pompoms are moving.
  */
 import React, { useEffect, useRef } from 'react';
-import { JarSim, JarView, POM_COLORS, settledJar, type Ball } from '@/lib/jarSim';
+import { JarSim, JarView, POM_COLORS, pourInterval, settledJar, stretch, type Ball } from '@/lib/jarSim';
 import { furSprite, shadeSprite, SPRITE_SCALE } from '@/lib/furSprite.web';
-import { GLASS, MAX_DROP, type JarStageProps } from '@/components/JarStage.types';
+import { GLASS, type JarStageProps } from '@/components/JarStage.types';
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -15,6 +15,7 @@ class Stage {
   private g: CanvasRenderingContext2D;
   private paths: Record<'body' | 'rim' | 'side' | 'top' | 'shine', Path2D>;
   private queue = 0;
+  private interval = 0;
   private raf = 0;
   private until = 0;
   private count: number;
@@ -40,15 +41,22 @@ class Stage {
 
   setCount(next: number) {
     const added = next - this.count;
-    const falling = this.o.lid || reduceMotion() ? 0 : Math.min(Math.max(added, 0), MAX_DROP);
-    // Small additions join the pompoms already there; anything else is laid out afresh.
-    if (falling < added || added < 0) {
-      this.queue = 0;
-      this.sim = settledJar(next - falling, this.o.capacity);
-    }
     this.count = next;
+    if (this.o.lid || reduceMotion()) {
+      this.queue = 0;
+      this.sim = settledJar(next, this.o.capacity);
+    } else if (added > 0) {
+      this.queue += added;
+      this.interval = pourInterval(this.queue) * 1000;
+      this.wake();
+    } else if (added < 0) {
+      // Cancel pompoms still waiting to fall before taking any out.
+      const waiting = Math.min(this.queue, -added);
+      this.queue -= waiting;
+      this.sim.remove(-added - waiting);
+      this.wake();
+    }
     this.draw();
-    if (falling) { this.queue += falling; this.wake(); }
   }
 
   kick(power?: number) {
@@ -73,14 +81,17 @@ class Stage {
     const frame = (now: number) => {
       const dt = Math.min(48, now - last);
       last = now;
-      wait -= dt;
-      if (this.queue && wait <= 0) {
-        this.sim.spawn();
-        this.queue--;
-        wait = 110;
-        this.until = now + 4000;
+      for (let i = Math.max(1, Math.round(dt / 8.3)); i > 0; i--) {
+        wait -= 8.3;
+        if (this.queue && wait <= 0) {
+          this.sim.spawn();
+          this.queue--;
+          wait += this.interval;
+          this.until = now + 4000;
+        }
+        this.sim.step();
       }
-      for (let i = Math.max(1, Math.round(dt / 8.3)); i > 0; i--) this.sim.step();
+      if (!this.queue) wait = 0;
       this.draw();
       this.raf = now < this.until ? requestAnimationFrame(frame) : 0;
     };
@@ -94,9 +105,9 @@ class Stage {
     const big = this.view.k > 0.7;
     g.save();
     // Fade in at the top edge so falling pompoms are never cut off by the canvas.
-    g.globalAlpha = Math.max(0, Math.min(1, (338 - b.y) / 46));
+    g.globalAlpha = Math.max(0, Math.min(1, (318 - b.y) / 40));
     g.translate(p.x, p.y);
-    g.scale(1 + b.q, 1 - b.q);
+    g.scale(stretch(b), 1 - b.q);
     g.save();
     g.rotate(b.a);
     g.drawImage(furSprite(POM_COLORS[b.color], big ? 60 : 30, big ? 1500 : 420), -size / 2, -size / 2, size, size);

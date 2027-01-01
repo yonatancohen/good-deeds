@@ -36,6 +36,7 @@ export function PompomJar({ value, max, size = 'sm', lid = Colors.accent, shake 
       accessibilityLabel={`צנצנת פונפונים: ${value} מתוך ${max} נקודות`}
     >
       <JarStage
+        key={capacity}
         {...(large ? POMPOM_JAR_LG : POMPOM_JAR_SM)}
         count={pompomCount(value, max, capacity)}
         capacity={capacity}

@@ -16,7 +16,11 @@ const TICK = 1 / 120;
 const GRAVITY = 1500;
 /** Balls that fill the jar at the base radius. */
 const BASE_COUNT = 50;
-const BASE_R = 25;
+const BASE_R = 23;
+/** Bigger balls than this leave too much air to fit a full jar below the rim. */
+const MAX_R = 28;
+/** How far the fur reaches, relative to the ball radius. Fur may mingle, but must stay inside the glass. */
+export const FUR = 1.22;
 
 const CP = Math.cos(0.2);
 const SP = Math.sin(0.2);
@@ -28,6 +32,40 @@ function profile(y: number): number {
   if (y < 200) return 100;
   if (y < 235) return 100 - (18 * (1 - Math.cos(((y - 200) / 35) * Math.PI))) / 2;
   return RIM;
+}
+
+const reaches = new Map<number, Float64Array>();
+
+/** For each height, how far from the axis the centre of a ball of radius `r` can go without its fur crossing the glass. */
+function reach(r: number): Float64Array {
+  let table = reaches.get(r);
+  if (!table) {
+    const R = r * FUR;
+    table = Float64Array.from({ length: JAR_TOP + 1 }, (_, y) => {
+      let limit = Infinity;
+      for (let dy = -R; dy <= R; dy += R / 16) {
+        if (y + dy >= 0) limit = Math.min(limit, profile(y + dy) - Math.sqrt(Math.max(0, R * R - dy * dy)));
+      }
+      return Math.max(0, limit);
+    });
+    reaches.set(r, table);
+  }
+  return table;
+}
+
+function reachAt(b: Ball): number {
+  return reach(b.r)[Math.max(0, Math.min(JAR_TOP, Math.round(b.y)))];
+}
+
+/** Sideways stretch of a squashed ball, held back where the glass is in the way. */
+export function stretch(b: Ball): number {
+  const room = reachAt(b) + b.r * FUR - Math.hypot(b.x, b.z);
+  return Math.max(1, Math.min(1 + b.q, room / (b.r * FUR)));
+}
+
+/** Seconds between pompoms when `count` are poured in, so a full jar takes about as long as a few. */
+export function pourInterval(count: number): number {
+  return Math.max(0.028, Math.min(0.11, 2.4 / Math.max(count, 1)));
 }
 
 export interface Ball {
@@ -50,7 +88,7 @@ export class JarSim {
   private baseR: number;
 
   constructor(capacity: number) {
-    this.baseR = BASE_R * Math.cbrt(BASE_COUNT / Math.max(capacity, 1));
+    this.baseR = Math.min(MAX_R, BASE_R * Math.cbrt(BASE_COUNT / Math.max(capacity, 1)));
   }
 
   clone(): JarSim {
@@ -65,7 +103,7 @@ export class JarSim {
   spawn(y?: number): void {
     const i = this.next++;
     const angle = i * 2.4;
-    const dist = y === undefined ? (i * 5) % 16 : 18 + (i % 7) * 8;
+    const dist = y === undefined ? (i * 19) % 46 : 18 + (i % 7) * 8;
     this.balls.push({
       id: i,
       x: Math.cos(angle) * dist, y: y ?? JAR_TOP + 85, z: Math.sin(angle) * dist,
@@ -74,6 +112,11 @@ export class JarSim {
       a: angle, q: 0,
       color: (i * 3 + (i >> 2)) % POM_COLORS.length,
     });
+  }
+
+  /** Take out the `count` pompoms added last. */
+  remove(count: number): void {
+    this.balls.splice(Math.max(0, this.balls.length - count));
   }
 
   /** Fill with `count` pompoms and let them come to rest, without animating. */
@@ -122,8 +165,8 @@ export class JarSim {
         }
       }
       for (const b of B) {
-        if (b.y < b.r) b.y = b.r;
-        const limit = (b.y > JAR_TOP ? 74 : profile(b.y)) - b.r;
+        if (b.y < b.r * FUR) b.y = b.r * FUR;
+        const limit = reachAt(b);
         const r = Math.hypot(b.x, b.z);
         if (r > limit) { b.x *= limit / r; b.z *= limit / r; }
       }
@@ -206,14 +249,36 @@ export class JarView {
   body(): string {
     const left: string[] = [];
     const right: string[] = [];
-    for (let y = 0; y <= JAR_TOP; y += 5) {
+    for (let y = 205; y <= JAR_TOP; y += 5) {
       left.unshift(this.pt(-profile(y), y, 0));
       right.push(this.pt(profile(y), y, 0));
     }
-    return this.closed([
-      ...left, ...this.arc(0, FLOOR_R, Math.PI, Math.PI * 2),
-      ...right, ...this.arc(JAR_TOP, RIM, 0, Math.PI),
-    ]);
+    return this.closed([...left, ...this.base(), ...right, ...this.arc(JAR_TOP, RIM, 0, Math.PI)]);
+  }
+
+  /**
+   * Walls and foot, left to right. Seen from above, the front of the rounded
+   * foot bulges below the floor, so this is the outline of all its rings together.
+   */
+  private base(): string[] {
+    const points: { x: number; y: number }[] = [];
+    for (let y = 0; y <= 200; y += y < 24 ? 2 : 22) {
+      for (let i = 0; i <= 64; i++) {
+        const t = Math.PI + (i / 64) * Math.PI;
+        points.push(this.project(Math.cos(t) * profile(y), y, Math.sin(t) * profile(y)));
+      }
+    }
+    points.sort((a, b) => a.x - b.x || b.y - a.y);
+    const hull: { x: number; y: number }[] = [];
+    for (const p of points) {
+      while (hull.length > 1) {
+        const a = hull[hull.length - 2], b = hull[hull.length - 1];
+        if ((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x) < 0) break;
+        hull.pop();
+      }
+      hull.push(p);
+    }
+    return hull.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
   }
 
   rim(): string {

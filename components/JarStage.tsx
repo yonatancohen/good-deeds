@@ -5,9 +5,10 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Image, Pressable, StyleSheet, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Defs, Ellipse, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
-import { JarSim, JarView, settledJar, type Ball } from '@/lib/jarSim';
-import { GLASS, MAX_DROP, type JarStageProps } from '@/components/JarStage.types';
+import { JarSim, JarView, pourInterval, settledJar, stretch, type Ball } from '@/lib/jarSim';
+import { GLASS, type JarStageProps } from '@/components/JarStage.types';
 
 /** Same order as POM_COLORS. */
 const SPRITES = [
@@ -20,7 +21,6 @@ const SPRITES = [
 const SPRITE_SCALE = 2.7;
 
 const STEPS_PER_FRAME = 4; // 120 Hz physics, 30 recorded frames a second
-const DROP_EVERY = 13; // steps between falling pompoms
 const REST_STEPS = 220; // time for the last one to come to rest
 
 interface Track { ball: Ball; size: number; x: number[]; y: number[]; sx: number[]; sy: number[]; o: number[] }
@@ -29,6 +29,7 @@ interface Scene { tracks: Track[]; frames: number }
 /** Run the jar for `steps`, dropping `drops` pompoms in, and keep every 4th step. */
 function record(sim: JarSim, view: JarView, steps: number, drops: number): Scene {
   const tracks = new Map<number, Track>();
+  const dropEvery = Math.round(pourInterval(drops) * 120);
   let frames = 0;
   const capture = () => {
     for (const b of sim.balls) {
@@ -42,14 +43,14 @@ function record(sim: JarSim, view: JarView, steps: number, drops: number): Scene
       }
       const s = p.s / view.k;
       t.x.push(p.x); t.y.push(p.y);
-      t.sx.push(s * (1 + b.q)); t.sy.push(s * (1 - b.q));
-      t.o.push(Math.max(0, Math.min(1, (338 - b.y) / 46)));
+      t.sx.push(s * stretch(b)); t.sy.push(s * (1 - b.q));
+      t.o.push(Math.max(0, Math.min(1, (318 - b.y) / 40)));
     }
     frames++;
   };
   capture();
   for (let i = 0; i < steps; i++) {
-    if (drops > 0 && i % DROP_EVERY === 0) { sim.spawn(); drops--; }
+    if (drops > 0 && i % dropEvery === 0) { sim.spawn(); drops--; }
     sim.step();
     if (i % STEPS_PER_FRAME === STEPS_PER_FRAME - 1) capture();
   }
@@ -90,10 +91,12 @@ export function JarStage({ width, height, count, capacity, lid, head, interactiv
   const [view] = useState(() => new JarView(width, height, head));
   const time = useRef(new Animated.Value(1)).current;
   const sim = useRef<JarSim | null>(null);
-  const shown = useRef(0);
-  const still = useRef(false);
+  const shown = useRef(lid ? count : 0);
+  const target = useRef(count);
+  const playing = useRef(false);
+  const still = useRef(useReducedMotion());
   const [scene, setScene] = useState<Scene>(() => {
-    sim.current = settledJar(lid ? count : Math.max(0, count - MAX_DROP), capacity);
+    sim.current = settledJar(lid ? count : 0, capacity);
     return record(sim.current, view, 0, 0);
   });
 
@@ -106,27 +109,45 @@ export function JarStage({ width, height, count, capacity, lid, head, interactiv
   function play(next: Scene) {
     time.stopAnimation();
     time.setValue(0);
+    playing.current = true;
     setScene(next);
     Animated.timing(time, {
       toValue: 1,
       duration: ((next.frames - 1) * STEPS_PER_FRAME * 1000) / 120,
       easing: Easing.linear,
       useNativeDriver: true,
-    }).start();
+    }).start(({ finished }) => {
+      if (!finished) return;
+      playing.current = false;
+      sync();
+    });
+  }
+
+  /** Bring the jar to the latest count. Waits for a running scene, so nothing skips ahead. */
+  function sync() {
+    if (playing.current) return;
+    const added = target.current - shown.current;
+    shown.current = target.current;
+    if (added === 0) return;
+    if (lid || still.current || !sim.current) {
+      sim.current = settledJar(target.current, capacity);
+      setScene(record(sim.current, view, 0, 0));
+    } else if (added > 0) {
+      const steps = Math.ceil(added * pourInterval(added) * 120) + REST_STEPS;
+      play(record(sim.current, view, steps, added));
+    } else {
+      sim.current.remove(-added);
+      play(record(sim.current, view, REST_STEPS, 0));
+    }
   }
 
   useEffect(() => {
-    const added = count - shown.current;
-    shown.current = count;
-    if (added === 0) return;
-    const falling = lid || still.current ? 0 : Math.min(Math.max(added, 0), MAX_DROP);
-    if (falling < added || added < 0 || !sim.current) sim.current = settledJar(count - falling, capacity);
-    if (falling) play(record(sim.current, view, falling * DROP_EVERY + REST_STEPS, falling));
-    else setScene(record(sim.current, view, 0, 0));
-  }, [count, capacity, lid]);
+    target.current = count;
+    sync();
+  }, [count]);
 
   function kick(power?: number) {
-    if (still.current || !sim.current) return;
+    if (still.current || playing.current || !sim.current) return;
     sim.current.kick(power);
     play(record(sim.current, view, REST_STEPS, 0));
   }

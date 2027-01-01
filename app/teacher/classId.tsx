@@ -37,6 +37,7 @@ import { AS } from '@/lib/adminStyles';
 import { useClassStudents, CreditEventWithDetails, ClassCreditEventWithDetails } from '@/hooks/useClassStudents';
 import { useDeeds } from '@/hooks/useDeeds';
 import { useSettings } from '@/hooks/useSettings';
+import { useCountUp } from '@/hooks/useCountUp';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAdminLayout } from '@/lib/adminStyles';
 import { confirmAction } from '@/lib/confirm';
@@ -840,17 +841,18 @@ export default function ClassDetailScreen() {
   const router = useRouter();
   const { classId } = useLocalSearchParams<{ classId: string }>();
   const { user, isAdmin } = useAuth();          // ← single call, shared below
-  const { settings } = useSettings();
+  const { settings, loading: settingsLoading } = useSettings();
   const { pageContent, isDesktop } = useAdminLayout();
   const headerWrap = pageContent;
   const { deeds } = useDeeds();                  // ← single call, passed to sheets
 
   // Fetch only this one class (not all classes)
   const [classRow, setClassRow] = useState<ClassRow | null>(null);
+  const [loadedClassId, setLoadedClassId] = useState<string | null>(null);
   React.useEffect(() => {
     if (!classId) return;
     supabase.from('classes').select('*').eq('id', classId).maybeSingle()
-      .then(({ data }) => setClassRow(data ?? null));
+      .then(({ data }) => { setClassRow(data ?? null); setLoadedClassId(classId); });
   }, [classId]);
 
   const {
@@ -929,6 +931,15 @@ export default function ClassDetailScreen() {
   const classTotal   = studentTotal + classLevelCredits + localClassCredits;
   const cappedTotal  = Math.min(classTotal, goal);
 
+  // The jar stays empty until points and goal are both known, then fills once from zero.
+  const [jarClassId, setJarClassId] = useState<string | null>(null);
+  const loaded = !studentsLoading && !settingsLoading && loadedClassId === classId;
+  React.useEffect(() => {
+    if (loaded) setJarClassId(classId ?? null);
+  }, [loaded, classId]);
+  const jarTotal = jarClassId === classId ? cappedTotal : 0;
+  const countShown = useCountUp(jarTotal);
+
   function refreshCredits() {
     setLocalClassCredits(0);
     refetch();
@@ -1001,7 +1012,7 @@ export default function ClassDetailScreen() {
   const jarBlock = (
     <View style={[S.jarSection, isDesktop && S.jarSectionDesktop]}>
       <View style={S.countRow}>
-        <Text style={S.count}>{cappedTotal}</Text>
+        <Text style={S.count} accessibilityLabel={String(cappedTotal)}>{countShown}</Text>
         <Text style={S.countOf}>מתוך {goal}</Text>
       </View>
       {goalReached && (
@@ -1010,7 +1021,7 @@ export default function ClassDetailScreen() {
           <Text style={S.goalReachedText}>הכיתה הגיעה למטרה!</Text>
         </View>
       )}
-      <PompomJar value={cappedTotal} max={goal} size="lg" />
+      <PompomJar value={jarTotal} max={goal} size="lg" />
     </View>
   );
 
