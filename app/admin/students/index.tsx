@@ -1,4 +1,4 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Screen } from '@/components/Screen';
 import React, { useCallback, useState } from 'react';
 import {
   View,
@@ -17,6 +17,7 @@ import { Colors, TactileIconBtn } from '@/components/ui';
 import { AS, webPointer, useAdminLayout } from '@/lib/adminStyles';
 import { safeBack } from '@/lib/navigation';
 import { supabase } from '@/lib/supabase';
+import { fetchAll } from '@/lib/fetchAll';
 import { useSettings } from '@/hooks/useSettings';
 import { insertStudents, type ParsedStudentRow } from '@/lib/studentImport';
 import { getClassColorScheme } from '@/lib/classColors';
@@ -85,7 +86,7 @@ const S = StyleSheet.create({
     flexDirection: HEBREW_ROW,
     alignItems: 'center',
     gap: 6,
-    alignSelf: 'flex-end',
+    alignSelf: 'flex-start',
     marginBottom: 16,
   },
   addRowText: { color: Colors.brand, fontWeight: '600', fontSize: 14, writingDirection: 'rtl' } as any,
@@ -132,7 +133,8 @@ export default function AdminStudentsScreen() {
 
     const [classesRes, studentsRes] = await Promise.all([
       classesQuery,
-      supabase.from('students').select('class_id'),
+      fetchAll((from, to) =>
+        supabase.from('students').select('class_id', { count: 'exact' }).order('id').range(from, to)),
     ]);
     if (!classesRes.error) setClasses(classesRes.data ?? []);
     const counts: Record<string, number> = {};
@@ -211,7 +213,7 @@ export default function AdminStudentsScreen() {
   }
 
   return (
-    <SafeAreaView style={AS.screen}>
+    <Screen style={AS.screen}>
       <View style={AS.header}>
         <View style={[AS.headerInner, pageContent]}>
           <View style={AS.headerLeft}>
@@ -383,6 +385,6 @@ export default function AdminStudentsScreen() {
           </TouchableOpacity>
         </View>
       </AdminSheet>
-    </SafeAreaView>
+    </Screen>
   );
 }

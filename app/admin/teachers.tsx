@@ -1,4 +1,4 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Screen } from '@/components/Screen';
 import React, { useEffect, useState, useCallback } from 'react';
 import { UserCheck, Trash2, Plus, ChevronRight, FileUp, Pencil, Mail, KeyRound } from 'lucide-react-native';
 import { Colors, TactileIconBtn, AddBtn } from '@/components/ui';
@@ -549,7 +549,7 @@ export default function AdminTeachersScreen() {
   }
 
   return (
-    <SafeAreaView style={AS.screen}>
+    <Screen style={AS.screen}>
       <View style={AS.header}>
         <View style={[AS.headerInner, pageContent]}>
           <View style={AS.headerLeft}>
@@ -793,7 +793,7 @@ export default function AdminTeachersScreen() {
           ) : (
             <TouchableOpacity
               onPress={handlePickTeacherCsv}
-              style={[{ alignSelf: 'flex-end', marginBottom: 12 }, webPointer]}
+              style={[{ alignSelf: 'flex-start', marginBottom: 12 }, webPointer]}
               accessibilityRole="button" accessibilityLabel="בחר קובץ אחר"
             >
               <Text style={{ color: Colors.brand, fontSize: 13, fontWeight: '600' } as any}>← קובץ אחר</Text>
@@ -929,6 +929,6 @@ export default function AdminTeachersScreen() {
           </TouchableOpacity>
         </View>
       </AdminSheet>
-    </SafeAreaView>
+    </Screen>
   );
 }

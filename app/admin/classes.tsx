@@ -1,4 +1,4 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Screen } from '@/components/Screen';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   View, TouchableOpacity, ActivityIndicator,
@@ -285,7 +285,7 @@ export default function AdminClassesScreen() {
   }
 
   return (
-    <SafeAreaView style={AS.screen}>
+    <Screen style={AS.screen}>
       <View style={AS.header}>
         <View style={[AS.headerInner, pageContent]}>
           <View style={AS.headerLeft}>
@@ -502,7 +502,7 @@ export default function AdminClassesScreen() {
           onImported={() => setUploadClass(null)}
         />
       ) : null}
-    </SafeAreaView>
+    </Screen>
   );
 }
 

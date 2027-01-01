@@ -4,7 +4,8 @@
  * Jar tiles grouped by grade; responsive RTL grid (2–4 columns).
  */
 
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Screen } from '@/components/Screen';
+import { rememberClass } from '@/lib/classSnapshot';
 import React, { useMemo } from 'react';
 import {
   View,
@@ -61,7 +62,7 @@ const S = StyleSheet.create({
 
   // ── Scroll content ──
   scrollBody: { flexGrow: 1 },
-  scrollContent: { paddingBottom: 40, width: '100%' },
+  scrollContent: { width: '100%' },
 
   // ── Grade sections + card grid ──
   gradeSections: {
@@ -134,7 +135,7 @@ export default function TeacherHome() {
   const { settings } = useSettings();
   const { classes, loading, error } = useTeacherClassesWithProgress();
   const { width: screenWidth } = useWindowDimensions();
-  const { isDesktop, pageContent } = useAdminLayout();
+  const { isDesktop, pageContent, bottomInset } = useAdminLayout();
   const globalGoal = settings?.global_goal;
 
   const displayName = useMemo(() => {
@@ -151,14 +152,14 @@ export default function TeacherHome() {
 
   if (loading) {
     return (
-      <SafeAreaView style={AS.centered}>
+      <Screen style={AS.centered} topColor={Colors.bg}>
         <ActivityIndicator size="large" color={Colors.brand} />
-      </SafeAreaView>
+      </Screen>
     );
   }
 
   return (
-    <SafeAreaView style={S.screen} edges={['top', 'left', 'right']}>
+    <Screen style={S.screen}>
 
       {/* ── Header ── */}
       <View style={[AS.header, isDesktop && AS.headerDesktop]}>
@@ -204,7 +205,7 @@ export default function TeacherHome() {
         contentContainerStyle={S.scrollBody}
         showsVerticalScrollIndicator={false}
       >
-        <View style={[pageContent, S.scrollContent]}>
+        <View style={[pageContent, S.scrollContent, { paddingBottom: 40 + bottomInset }]}>
           {error ? (
             <View style={S.errorBanner}>
               <Text style={S.errorText}>{error}</Text>
@@ -245,12 +246,17 @@ export default function TeacherHome() {
                           value={item.totalCredits}
                           goal={resolveClassGoal(item.class, globalGoal)}
                           studentCount={item.studentCount}
-                          onPress={() =>
+                          onPress={() => {
+                            rememberClass(item.class.id, {
+                              name: item.class.name,
+                              total: item.totalCredits,
+                              goal: resolveClassGoal(item.class, globalGoal),
+                            });
                             router.push({
                               pathname: '/teacher/classId',
                               params: { classId: item.class.id },
-                            })
-                          }
+                            });
+                          }}
                         />
                       </StaggeredItem>
                     )}
@@ -261,6 +267,6 @@ export default function TeacherHome() {
           )}
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </Screen>
   );
 }

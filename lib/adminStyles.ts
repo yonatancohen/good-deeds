@@ -3,6 +3,7 @@
  * Bypasses NativeWind className to ensure reliable web rendering.
  */
 import { StyleSheet, Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/lib/colors';
 import { shadow } from '@/lib/shadow';
 import {
@@ -16,15 +17,18 @@ import { HEBREW_ROW, HEADER_ROW } from '@/lib/rtlLayout';
 /** Shared page column layout — use on admin, teacher, and public screens. */
 export function useAdminLayout() {
   const { isDesktop, isLarge } = useBreakpoint();
+  const { bottom } = useSafeAreaInsets();
   return {
+    /** Height of the phone's home indicator; scrolling pages end with this much extra space. */
+    bottomInset: bottom,
     isDesktop,
     isLarge,
     /** Content column max width (for grids / tile math). */
     contentMaxW: getContentMaxWidth(isLarge),
     /** Vertical only — horizontal inset comes from `pageContent`. */
     listPad: isDesktop
-      ? { paddingTop: 24, paddingBottom: 40 }
-      : { paddingTop: 16, paddingBottom: 16 },
+      ? { paddingTop: 24, paddingBottom: 40 + bottom }
+      : { paddingTop: 16, paddingBottom: 16 + bottom },
     /** Centered column + horizontal padding (16 mobile / 24 desktop). */
     pageContent: desktopPageContent(isDesktop, isLarge),
     pagePadX: getPagePadX(isDesktop),

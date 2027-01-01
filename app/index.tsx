@@ -1,4 +1,4 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Screen } from '@/components/Screen';
 import React, { useState } from 'react';
 import { View, ScrollView, Platform, StyleSheet } from 'react-native';
 import { Text } from '@/components/Text';
@@ -67,13 +67,13 @@ export default function PublicScreen() {
   const router = useRouter();
   const { data, settings, loading, error } = usePublicData();
   const { isDesktop, isLarge } = useBreakpoint();
-  const { pageContent } = useAdminLayout();
+  const { pageContent, bottomInset } = useAdminLayout();
   const [openId, setOpenId] = useState<string | null>(null);
   const cols = isLarge ? 4 : isDesktop ? 3 : 2;
 
   return (
-    <SafeAreaView style={S.screen} edges={['top', 'left', 'right']}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={S.scrollBody} showsVerticalScrollIndicator={false}>
+    <Screen topColor={Colors.brand} style={S.screen}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 36 + bottomInset }} showsVerticalScrollIndicator={false}>
         <View style={pageContent}>
 
           {/* ── Hero ── */}
@@ -151,14 +151,13 @@ export default function PublicScreen() {
           )}
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </Screen>
   );
 }
 
 // ── Styles ─────────────────────────────────────────────────────────────────────
 const S = StyleSheet.create({
   screen: { flex: 1, backgroundColor: Colors.brand },
-  scrollBody: { paddingBottom: 36 },
 
   topRow: { flexDirection: HEBREW_ROW, alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingTop: 16 },
   school: {

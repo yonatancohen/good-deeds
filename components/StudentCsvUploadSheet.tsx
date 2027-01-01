@@ -130,7 +130,7 @@ const S = StyleSheet.create({
     color: Colors.primaryDark,
     fontSize: 13,
     fontWeight: '600',
-    textAlign: 'left',
+    textAlign: 'right',
     writingDirection: 'rtl',
   } as any,
   previewTable: {

@@ -1,4 +1,4 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Screen } from '@/components/Screen';
 import { ChevronRight } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -86,7 +86,7 @@ const P = StyleSheet.create({
 });
 
 export default function AdminSettingsScreen() {
-  const { listPad, pageContent, isDesktop } = useAdminLayout();
+  const { listPad, pageContent, isDesktop, bottomInset } = useAdminLayout();
   const { t } = useTranslation();
   const router = useRouter();
   const { settings, loading } = useSettings();
@@ -161,14 +161,14 @@ export default function AdminSettingsScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView style={AS.centered}>
+      <Screen style={AS.centered} topColor={Colors.bg}>
         <ActivityIndicator size="large" color={Colors.brand} accessibilityLabel="טוען" />
-      </SafeAreaView>
+      </Screen>
     );
   }
 
   return (
-    <SafeAreaView style={AS.screen}>
+    <Screen style={AS.screen}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         {/* Header */}
         <View style={AS.header}>
@@ -277,7 +277,7 @@ export default function AdminSettingsScreen() {
 
         {/* ── Sticky save button ── */}
         <View style={{
-          paddingTop: 12, paddingBottom: 16,
+          paddingTop: 12, paddingBottom: 16 + bottomInset,
           backgroundColor: Colors.bg,
           borderTopWidth: 1, borderTopColor: Colors.surface,
         }}>
@@ -297,6 +297,6 @@ export default function AdminSettingsScreen() {
           </View>
         </View>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </Screen>
   );
 }
