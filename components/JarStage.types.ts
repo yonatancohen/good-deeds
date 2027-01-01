@@ -20,6 +20,3 @@ export const GLASS = {
   line: 'rgba(110,50,150,0.5)',
   shadow: 'rgba(59,16,84,0.36)',
 } as const;
-
-/** How many pompoms may fall at once; the rest are already in place. */
-export const MAX_DROP = 8;
