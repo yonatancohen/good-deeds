@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { Alert } from '@/lib/alert';
 import { Text } from '@/components/Text';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Screen } from '@/components/Screen';
 import { useRouter, useFocusEffect } from 'expo-router';
 import {
   Building2, UserCheck, BookOpen, Gift, Trophy,
@@ -224,7 +224,7 @@ export default function AdminHomeScreen() {
   const { user } = useAuth();
   const { settings, refresh } = useSettings();
   const { isDesktop, isLarge, width } = useBreakpoint();
-  const { pageContent, contentMaxW, pagePadX } = useAdminLayout();
+  const { pageContent, contentMaxW, pagePadX, bottomInset } = useAdminLayout();
 
   const [pendingRedemptions, setPendingRedemptions] = useState<PendingRedemption[]>([]);
   const [pendingLoading, setPendingLoading] = useState(true);
@@ -645,7 +645,7 @@ export default function AdminHomeScreen() {
   }
 
   return (
-    <SafeAreaView style={S.screen} edges={['top']}>
+    <Screen style={S.screen}>
 
       {/* ── Header ── */}
       <View style={[AS.header, isDesktop && AS.headerDesktop]}>
@@ -695,7 +695,7 @@ export default function AdminHomeScreen() {
 
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={[S.scrollBody, isDesktop && S.scrollBodyDesktop]}
+        contentContainerStyle={[S.scrollBody, { paddingBottom: (isDesktop ? 48 : 32) + bottomInset }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={[pageContent, !isDesktop && S.scrollContentMobile, S.scrollContent]}>
@@ -735,7 +735,7 @@ export default function AdminHomeScreen() {
         )}
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </Screen>
   );
 }
 
@@ -799,8 +799,7 @@ const S = StyleSheet.create({
   },
 
   // ── Scroll body — RTL wrapper + plain `row` for horizontal bars inside ──
-  scrollBody: { flexGrow: 1, paddingBottom: 32 },
-  scrollBodyDesktop: { paddingBottom: 48 },
+  scrollBody: { flexGrow: 1 },
   scrollContent: {
     width: '100%',
   },

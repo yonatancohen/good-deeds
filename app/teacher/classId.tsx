@@ -21,7 +21,8 @@ import {
 import { Alert } from '@/lib/alert';
 import Animated, { FadeInDown, FadeOut } from 'react-native-reanimated';
 import { Text, TextInput } from '@/components/Text';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Screen } from '@/components/Screen';
+import { recallClass } from '@/lib/classSnapshot';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChevronRight, Plus, ClipboardList, Users, Trash2, Pencil, Trophy, Upload, Gift, AlertTriangle } from 'lucide-react-native';
 
@@ -704,12 +705,10 @@ function HistorySheet({ visible, student, events, currentUserId, isAdmin, onClos
 
   return (
     <AdminSheet visible={visible} onClose={onClose}>
-      <View style={S.historyHeader}>
-        <Text style={S.sheetTitle} accessibilityRole="header">היסטוריית נקודות</Text>
-        {student && (
-          <Text style={S.sheetSub}>{student.first_name} {student.last_name}</Text>
-        )}
-      </View>
+      <Text style={S.sheetTitle} accessibilityRole="header">היסטוריית נקודות</Text>
+      {student && (
+        <Text style={S.sheetSub}>{student.first_name} {student.last_name}</Text>
+      )}
 
       <FlatList
         data={studentEvents}
@@ -842,7 +841,7 @@ export default function ClassDetailScreen() {
   const { classId } = useLocalSearchParams<{ classId: string }>();
   const { user, isAdmin } = useAuth();          // ← single call, shared below
   const { settings, loading: settingsLoading } = useSettings();
-  const { pageContent, isDesktop } = useAdminLayout();
+  const { pageContent, isDesktop, bottomInset } = useAdminLayout();
   const headerWrap = pageContent;
   const { deeds } = useDeeds();                  // ← single call, passed to sheets
 
@@ -865,7 +864,7 @@ export default function ClassDetailScreen() {
     refetch,
   } = useClassStudents(classId ?? null);
 
-  const goal = resolveClassGoal(classRow, settings?.global_goal);
+  const loadedGoal = resolveClassGoal(classRow, settings?.global_goal);
 
   // Local optimistic state
   const [locallyAddedStudents,   setLocallyAddedStudents]   = useState<Array<{ student: StudentRow; credits: number }>>([]);
@@ -928,16 +927,20 @@ export default function ClassDetailScreen() {
   }, [visibleStudents.length, filteredStudents.length, studentSearch]);
 
   const studentTotal = visibleStudents.reduce((sum, s) => sum + s.credits, 0);
-  const classTotal   = studentTotal + classLevelCredits + localClassCredits;
-  const cappedTotal  = Math.min(classTotal, goal);
+  const loadedTotal  = studentTotal + classLevelCredits + localClassCredits;
 
-  // The jar stays empty until points and goal are both known, then fills once from zero.
+  // The jar fills once from zero: from the list's numbers if we came from there,
+  // otherwise as soon as points and goal are both loaded.
   const [jarClassId, setJarClassId] = useState<string | null>(null);
   const loaded = !studentsLoading && !settingsLoading && loadedClassId === classId;
   React.useEffect(() => {
     if (loaded) setJarClassId(classId ?? null);
   }, [loaded, classId]);
-  const jarTotal = jarClassId === classId ? cappedTotal : 0;
+  const snapshot = jarClassId === classId ? undefined : recallClass(classId);
+  const goal = snapshot?.goal ?? loadedGoal;
+  const classTotal = snapshot?.total ?? loadedTotal;
+  const cappedTotal = Math.min(classTotal, goal);
+  const jarTotal = snapshot || jarClassId === classId ? cappedTotal : 0;
   const countShown = useCountUp(jarTotal);
 
   function refreshCredits() {
@@ -999,13 +1002,13 @@ export default function ClassDetailScreen() {
   // ── Loading / error states ────────────────────────────────────────────────
   if (!classId) {
     return (
-      <SafeAreaView style={S.screen}>
+      <Screen style={S.screen}>
         <Text style={S.emptyText}>לא נבחרה כיתה</Text>
-      </SafeAreaView>
+      </Screen>
     );
   }
 
-  const className = classRow?.name ?? '';
+  const className = classRow?.name ?? snapshot?.name ?? '';
 
   const goalReached = goal > 0 && classTotal >= goal;
 
@@ -1145,7 +1148,7 @@ export default function ClassDetailScreen() {
   );
 
   return (
-    <SafeAreaView style={S.screen} edges={['top', 'left', 'right']}>
+    <Screen style={S.screen}>
 
       {/* ── Header ── */}
       <View style={AS.header}>
@@ -1182,9 +1185,9 @@ export default function ClassDetailScreen() {
         contentContainerStyle={S.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={isDesktop ? [pageContent, S.columns] : undefined}>
+        <View style={isDesktop ? [pageContent, S.columns] : S.column}>
           {jarBlock}
-          <View style={[S.sheet, isDesktop ? S.sheetDesktop : pageContent]}>
+          <View style={[S.sheet, { paddingBottom: 32 + bottomInset }, isDesktop ? S.sheetDesktop : pageContent]}>
             <View style={S.ctaWrap}>{mainCta}</View>
             {pointsBlock}
           </View>
@@ -1333,7 +1336,7 @@ export default function ClassDetailScreen() {
       </AdminSheet>
 
       {toast && <PointsToast key={toast.id} text={toast.text} onDone={() => setToast(null)} />}
-    </SafeAreaView>
+    </Screen>
   );
 }
 
@@ -1350,7 +1353,7 @@ const S = StyleSheet.create({
     textAlign: 'right', writingDirection: 'rtl',
   } as any,
   headerLeft: { flex: 1, minWidth: 0 },
-  headerTitleWrap: { flex: 1, minWidth: 0, alignItems: 'flex-end' },
+  headerTitleWrap: { flex: 1, minWidth: 0 },
   headerTitleText: {
     textAlign: 'right',
     width: '100%',
@@ -1377,9 +1380,11 @@ const S = StyleSheet.create({
   goalReachedText: { color: Colors.primaryDark, fontSize: 16, fontFamily: 'Fredoka_600SemiBold', writingDirection: 'rtl' },
 
   // ── White sheet with the button across its top edge ──
+  /** Lets the white sheet reach the bottom even when the list is short. */
+  column: { flexGrow: 1 },
   columns: { flexDirection: HEBREW_ROW, alignItems: 'flex-start', gap: 28, paddingTop: 44 },
   sheet: {
-    flexGrow: 1, backgroundColor: Colors.card, paddingBottom: 32,
+    flexGrow: 1, backgroundColor: Colors.card,
     borderTopLeftRadius: 34, borderTopRightRadius: 34,
   },
   sheetDesktop: { flex: 1, minWidth: 0, borderRadius: 34, paddingHorizontal: 28 },
@@ -1471,7 +1476,7 @@ const S = StyleSheet.create({
   } as any,
   classCtaRow: {
     marginBottom: 8,
-    alignItems: 'flex-end',
+    alignItems: 'flex-start',
   },
   classCreditNote: {
     fontSize: 12,
@@ -1480,7 +1485,7 @@ const S = StyleSheet.create({
     marginTop: 2,
     writingDirection: 'rtl',
   } as any,
-  classCtaAddBtn: { backgroundColor: Colors.primaryLight, alignSelf: 'flex-end' },
+  classCtaAddBtn: { backgroundColor: Colors.primaryLight, alignSelf: 'flex-start' },
   classCtaAddBtnText: {
     color: Colors.secondary,
     fontWeight: '700',
@@ -1598,7 +1603,6 @@ const S = StyleSheet.create({
   } as any,
 
   // ── History items ──
-  historyHeader: { alignItems: 'flex-end', marginBottom: 4 },
   historyItem: {
     flexDirection: HEBREW_ROW, alignItems: 'flex-start', justifyContent: 'space-between',
     backgroundColor: Colors.bg, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12,

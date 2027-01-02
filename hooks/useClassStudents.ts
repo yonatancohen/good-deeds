@@ -109,8 +109,36 @@ export function useClassStudents(classId: string | null): UseClassStudents {
         classCreditsQuery = classCreditsQuery.gt('created_at', lastRedemptionAt);
       }
 
-      const classCreditsRes = await classCreditsQuery;
+      const studentIds = classStudents.map((s) => s.id);
+
+      // Fetch credit events for these students (since last redemption)
+      let creditsQuery = supabase
+        .from('credit_events')
+        .select(`
+          id,
+          student_id,
+          deed_id,
+          amount,
+          note,
+          given_by,
+          created_at,
+          deeds ( id, name, amount, is_active, created_at ),
+          users!credit_events_given_by_fkey ( id, display_name )
+        `)
+        .in('student_id', studentIds)
+        .order('created_at', { ascending: false });
+
+      if (lastRedemptionAt) {
+        creditsQuery = creditsQuery.gt('created_at', lastRedemptionAt);
+      }
+
+      // Both at once: the jar waits for these, and each extra round trip is felt on a phone.
+      const [classCreditsRes, creditsRes] = await Promise.all([
+        classCreditsQuery,
+        classStudents.length > 0 ? creditsQuery : null,
+      ]);
       if (classCreditsRes.error) throw classCreditsRes.error;
+      if (creditsRes?.error) throw creditsRes.error;
 
       type ClassCreditRow = {
         id: string;
@@ -144,32 +172,6 @@ export function useClassStudents(classId: string | null): UseClassStudents {
         return;
       }
 
-      const studentIds = classStudents.map((s) => s.id);
-
-      // Fetch credit events for these students (since last redemption)
-      let creditsQuery = supabase
-        .from('credit_events')
-        .select(`
-          id,
-          student_id,
-          deed_id,
-          amount,
-          note,
-          given_by,
-          created_at,
-          deeds ( id, name, amount, is_active, created_at ),
-          users!credit_events_given_by_fkey ( id, display_name )
-        `)
-        .in('student_id', studentIds)
-        .order('created_at', { ascending: false });
-
-      if (lastRedemptionAt) {
-        creditsQuery = creditsQuery.gt('created_at', lastRedemptionAt);
-      }
-
-      const creditsRes = await creditsQuery;
-      if (creditsRes.error) throw creditsRes.error;
-
       type CreditRow = {
         id: string;
         student_id: string;
@@ -182,7 +184,7 @@ export function useClassStudents(classId: string | null): UseClassStudents {
         users: Pick<UserRow, 'id' | 'display_name'> | null;
       };
 
-      const rawCredits = (creditsRes.data ?? []) as unknown as CreditRow[];
+      const rawCredits = (creditsRes?.data ?? []) as unknown as CreditRow[];
 
       // Map to our typed events
       const events: CreditEventWithDetails[] = rawCredits.map((c) => ({

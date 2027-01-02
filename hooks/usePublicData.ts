@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
+import { fetchAll } from '@/lib/fetchAll';
 import { resolveClassGoal } from '@/lib/classGoal';
 import { filterClassesByCurrentYear } from '@/lib/schoolYear';
 import type { Tables } from '@/types/supabase';
@@ -60,9 +61,12 @@ export function usePublicData(): UsePublicData {
       ] = await Promise.all([
         supabase.from('settings').select('*').limit(1).maybeSingle(),
         supabase.from('classes').select('*').is('deleted_at', null).order('name'),
-        supabase.from('students').select('*'),
-        supabase.from('credit_events').select('student_id, amount, created_at'),
-        supabase.from('class_credit_events').select('class_id, amount, created_at'),
+        fetchAll((from, to) =>
+          supabase.from('students').select('*', { count: 'exact' }).order('id').range(from, to)),
+        fetchAll((from, to) =>
+          supabase.from('credit_events').select('student_id, amount, created_at', { count: 'exact' }).order('id').range(from, to)),
+        fetchAll((from, to) =>
+          supabase.from('class_credit_events').select('class_id, amount, created_at', { count: 'exact' }).order('id').range(from, to)),
         supabase.from('redemption_rounds').select('class_id, redeemed_at').order('redeemed_at', { ascending: false }),
       ]);
 

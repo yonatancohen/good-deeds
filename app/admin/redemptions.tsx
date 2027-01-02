@@ -1,4 +1,4 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Screen } from '@/components/Screen';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { Trophy, Gift as GiftIcon, ChevronRight, Plus, Trash2, AlertTriangle, Check } from 'lucide-react-native';
 import { confirmAction } from '@/lib/confirm';
@@ -247,7 +247,7 @@ export default function AdminRedemptionsScreen() {
   }
 
   return (
-    <SafeAreaView style={AS.screen}>
+    <Screen style={AS.screen}>
       <View style={AS.header}>
         <View style={[AS.headerInner, pageContent]}>
           <View style={AS.headerLeft}>
@@ -495,6 +495,6 @@ export default function AdminRedemptionsScreen() {
               </TouchableOpacity>
             </View>
       </AdminSheet>
-    </SafeAreaView>
+    </Screen>
   );
 }

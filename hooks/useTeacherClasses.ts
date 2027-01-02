@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
+import { fetchAll } from '@/lib/fetchAll';
 import { filterClassesByCurrentYear } from '@/lib/schoolYear';
 import type { Tables } from '@/types/supabase';
 import { useAuth } from './useAuth';
@@ -35,7 +36,8 @@ export function useTeacherClasses(): UseTeacherClasses {
       const [settingsRes, classesRes, studentsRes] = await Promise.all([
         supabase.from('settings').select('current_year').limit(1).maybeSingle(),
         supabase.from('classes').select('*').is('deleted_at', null).order('name'),
-        supabase.from('students').select('class_id'),
+        fetchAll((from, to) =>
+          supabase.from('students').select('class_id', { count: 'exact' }).order('id').range(from, to)),
       ]);
 
       if (settingsRes.error) throw settingsRes.error;

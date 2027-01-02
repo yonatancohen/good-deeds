@@ -1,4 +1,4 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Screen } from '@/components/Screen';
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -142,7 +142,7 @@ function AuthShell({ children }: { children: React.ReactNode }) {
   const { isDesktop } = useBreakpoint();
 
   return (
-    <SafeAreaView style={S.screen}>
+    <Screen topColor={Colors.brand} style={S.screen}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={S.kvoid}
@@ -167,7 +167,7 @@ function AuthShell({ children }: { children: React.ReactNode }) {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </Screen>
   );
 }
 

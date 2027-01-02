@@ -1,4 +1,4 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Screen } from '@/components/Screen';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   View,
@@ -271,7 +271,7 @@ export default function AdminGiftsScreen() {
   }
 
   return (
-    <SafeAreaView style={AS.screen}>
+    <Screen style={AS.screen}>
       <View style={AS.header}>
         <View style={[AS.headerInner, pageContent]}>
           <View style={AS.headerLeft}>
@@ -356,7 +356,7 @@ export default function AdminGiftsScreen() {
           </TouchableOpacity>
         </View>
       </AdminSheet>
-    </SafeAreaView>
+    </Screen>
   );
 }
 

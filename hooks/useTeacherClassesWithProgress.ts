@@ -7,12 +7,13 @@
  * Because credit_events has no class_id column we:
  *   1. Fetch all students for the teacher's classes → Map<studentId, classId>
  *   2. Fetch last redemption_round per class
- *   3. Fetch all credit_events for those student IDs
+ *   3. Fetch all credit_events
  *   4. Filter / sum in JS using the per-class cutoff date
  */
 
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
+import { fetchAll } from '@/lib/fetchAll';
 import { filterClassesByCurrentYear } from '@/lib/schoolYear';
 import type { Tables } from '@/types/supabase';
 import { useAuth } from '@/contexts/AuthContext';
@@ -66,23 +67,28 @@ export function useTeacherClassesWithProgress(): UseTeacherClassesWithProgress {
 
       const classIds = visibleClasses.map((c) => c.id);
 
-      // ── Step 2: get students + redemptions in parallel ───────────────────────
-      const [studentsRes, redemptionsRes, classCreditsRes] = await Promise.all([
-        supabase.from('students').select('id, class_id').in('class_id', classIds),
+      // ── Step 2: students, redemptions and all points in parallel ─────────────
+      const [studentsRes, redemptionsRes, classCreditsRes, creditsRes] = await Promise.all([
+        fetchAll((from, to) =>
+          supabase.from('students').select('id, class_id', { count: 'exact' })
+            .in('class_id', classIds).order('id').range(from, to)),
         supabase
           .from('redemption_rounds')
           .select('class_id, redeemed_at')
           .in('class_id', classIds)
           .order('redeemed_at', { ascending: false }),
-        supabase
-          .from('class_credit_events')
-          .select('class_id, amount, created_at')
-          .in('class_id', classIds),
+        fetchAll((from, to) =>
+          supabase.from('class_credit_events').select('class_id, amount, created_at', { count: 'exact' })
+            .in('class_id', classIds).order('id').range(from, to)),
+        fetchAll((from, to) =>
+          supabase.from('credit_events').select('student_id, amount, created_at', { count: 'exact' })
+            .order('id').range(from, to)),
       ]);
 
       if (studentsRes.error) throw studentsRes.error;
       if (redemptionsRes.error) throw redemptionsRes.error;
       if (classCreditsRes.error) throw classCreditsRes.error;
+      if (creditsRes.error) throw creditsRes.error;
 
       // student → class lookup
       const studentToClass = new Map<string, string>();
@@ -100,25 +106,14 @@ export function useTeacherClassesWithProgress(): UseTeacherClassesWithProgress {
         }
       }
 
-      const allStudentIds = (studentsRes.data ?? []).map((s) => s.id);
-
-      // ── Step 3: get credit events (only if there are students) ───────────────
+      // ── Step 3: sum points since each class's last redemption ────────────────
       const creditsByClass = new Map<string, number>();
-      if (allStudentIds.length > 0) {
-        const { data: events, error: evErr } = await supabase
-          .from('credit_events')
-          .select('student_id, amount, created_at')
-          .in('student_id', allStudentIds);
-
-        if (evErr) throw evErr;
-
-        for (const ev of events ?? []) {
-          const classId = studentToClass.get(ev.student_id);
-          if (!classId) continue;
-          const cutoff = lastRedemption.get(classId);
-          if (cutoff && ev.created_at <= cutoff) continue;
-          creditsByClass.set(classId, (creditsByClass.get(classId) ?? 0) + ev.amount);
-        }
+      for (const ev of creditsRes.data) {
+        const classId = studentToClass.get(ev.student_id);
+        if (!classId) continue;
+        const cutoff = lastRedemption.get(classId);
+        if (cutoff && ev.created_at <= cutoff) continue;
+        creditsByClass.set(classId, (creditsByClass.get(classId) ?? 0) + ev.amount);
       }
 
       for (const cc of classCreditsRes.data ?? []) {

@@ -1,4 +1,4 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Screen } from '@/components/Screen';
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -312,10 +312,10 @@ export default function LoginScreen() {
     await handleMagicLink();
   }
 
-  if (authLoading) return <SafeAreaView style={S.screen} />;
+  if (authLoading) return <Screen topColor={Colors.brand} style={S.screen} />;
 
   return (
-    <SafeAreaView style={S.screen}>
+    <Screen topColor={Colors.brand} style={S.screen}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={S.kvoid}
@@ -543,6 +543,6 @@ export default function LoginScreen() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </Screen>
   );
 }

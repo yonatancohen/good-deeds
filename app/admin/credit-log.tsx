@@ -1,4 +1,4 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Screen } from '@/components/Screen';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
@@ -17,6 +17,7 @@ import { AS, webPointer, useAdminLayout } from '@/lib/adminStyles';
 import { safeBack } from '@/lib/navigation';
 import { confirmAction } from '@/lib/confirm';
 import { supabase } from '@/lib/supabase';
+import { fetchAll } from '@/lib/fetchAll';
 import type { Tables } from '@/types/supabase';
 import moment from 'moment';
 import 'moment/locale/he';
@@ -183,7 +184,8 @@ export default function AdminCreditLogScreen() {
       await Promise.all([
         supabase.from('classes').select('*').is('deleted_at', null).order('name'),
         supabase.from('users').select('*').is('deleted_at', null),
-        supabase.from('students').select('id, first_name, last_name, class_id'),
+        fetchAll((from, to) =>
+          supabase.from('students').select('id, first_name, last_name, class_id', { count: 'exact' }).order('id').range(from, to)),
         supabase.from('deeds').select('*'),
         supabase
           .from('credit_events')
@@ -364,7 +366,7 @@ export default function AdminCreditLogScreen() {
   }
 
   return (
-    <SafeAreaView style={AS.screen}>
+    <Screen style={AS.screen}>
       <View style={AS.header}>
         <View style={[AS.headerInner, pageContent]}>
           <View style={AS.headerLeft}>
@@ -672,6 +674,6 @@ export default function AdminCreditLogScreen() {
           </TouchableOpacity>
         </View>
       </AdminSheet>
-    </SafeAreaView>
+    </Screen>
   );
 }

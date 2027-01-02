@@ -1,4 +1,4 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Screen } from '@/components/Screen';
 import React, { useCallback, useState } from 'react';
 import {
   View,
@@ -86,7 +86,7 @@ const S = StyleSheet.create({
     flexDirection: HEBREW_ROW,
     alignItems: 'center',
     gap: 6,
-    alignSelf: 'flex-end',
+    alignSelf: 'flex-start',
     marginBottom: 16,
   },
   addRowText: { color: Colors.brand, fontWeight: '600', fontSize: 14, writingDirection: 'rtl' } as any,
@@ -227,7 +227,7 @@ export default function AdminClassStudentsScreen() {
   const className = classRow?.name ?? '';
 
   return (
-    <SafeAreaView style={AS.screen}>
+    <Screen style={AS.screen}>
       <View style={AS.header}>
         <View style={[AS.headerInner, pageContent]}>
           <View style={AS.headerLeft}>
@@ -424,6 +424,6 @@ export default function AdminClassStudentsScreen() {
           }}
         />
       ) : null}
-    </SafeAreaView>
+    </Screen>
   );
 }
