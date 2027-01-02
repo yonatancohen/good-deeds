@@ -27,6 +27,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { resolveClassGoal } from '@/lib/classGoal';
 import { useSettings } from '@/hooks/useSettings';
 import { supabase } from '@/lib/supabase';
+import { useRefreshOnReturn } from '@/hooks/useRefreshOnReturn';
 import { useTeacherClassesWithProgress } from '@/hooks/useTeacherClassesWithProgress';
 import '@/lib/i18n';
 import { groupClassesByGrade } from '@/lib/classGrades';
@@ -132,7 +133,8 @@ function gridColumns(screenWidth: number): number {
 export default function TeacherHome() {
   const router  = useRouter();
   const { user, isAdmin } = useAuth();
-  const { settings } = useSettings();
+  const { settings, refresh: refreshSettings } = useSettings();
+  useRefreshOnReturn(refreshSettings);
   const { classes, loading, error } = useTeacherClassesWithProgress();
   const { width: screenWidth } = useWindowDimensions();
   const { isDesktop, pageContent, bottomInset } = useAdminLayout();
