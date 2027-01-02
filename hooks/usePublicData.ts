@@ -1,5 +1,6 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
+import { useRefreshOnReturn } from '@/hooks/useRefreshOnReturn';
 import { fetchAll } from '@/lib/fetchAll';
 import { resolveClassGoal } from '@/lib/classGoal';
 import { filterClassesByCurrentYear } from '@/lib/schoolYear';
@@ -47,6 +48,8 @@ export function usePublicData(): UsePublicData {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const hasData = useRef(false);
 
   const load = useCallback(async () => {
     try {
@@ -181,9 +184,11 @@ export function usePublicData(): UsePublicData {
 
       setSettings(fetchedSettings);
       setData(result);
+      hasData.current = true;
       setError(null);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'שגיאה בטעינת נתונים');
+      // A failed refresh keeps the numbers already on screen.
+      if (!hasData.current) setError(err instanceof Error ? err.message : 'שגיאה בטעינת נתונים');
     } finally {
       setLoading(false);
     }
@@ -207,6 +212,8 @@ export function usePublicData(): UsePublicData {
       supabase.removeChannel(channel);
     };
   }, [load]);
+
+  useRefreshOnReturn(load);
 
   return { data, settings, loading, error };
 }

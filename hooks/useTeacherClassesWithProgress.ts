@@ -11,8 +11,9 @@
  *   4. Filter / sum in JS using the per-class cutoff date
  */
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
+import { useRefreshOnReturn } from '@/hooks/useRefreshOnReturn';
 import { fetchAll } from '@/lib/fetchAll';
 import { filterClassesByCurrentYear } from '@/lib/schoolYear';
 import type { Tables } from '@/types/supabase';
@@ -39,6 +40,8 @@ export function useTeacherClassesWithProgress(): UseTeacherClassesWithProgress {
   const [classes, setClasses] = useState<TeacherClassWithProgress[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const hasData = useRef(false);
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -134,9 +137,11 @@ export function useTeacherClassesWithProgress(): UseTeacherClassesWithProgress {
       }));
 
       setClasses(result);
+      hasData.current = true;
       setError(null);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'שגיאה בטעינת כיתות');
+      // A failed refresh keeps the numbers already on screen.
+      if (!hasData.current) setError(err instanceof Error ? err.message : 'שגיאה בטעינת כיתות');
     } finally {
       setLoading(false);
     }
@@ -158,6 +163,8 @@ export function useTeacherClassesWithProgress(): UseTeacherClassesWithProgress {
       supabase.removeChannel(channel);
     };
   }, [load]);
+
+  useRefreshOnReturn(load);
 
   return { classes, loading, error, refetch: load };
 }

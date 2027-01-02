@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
+import { useRefreshOnReturn } from '@/hooks/useRefreshOnReturn';
 import type { Tables } from '@/types/supabase';
 
 type StudentRow = Tables<'students'>;
@@ -223,7 +224,8 @@ export function useClassStudents(classId: string | null): UseClassStudents {
       hasData.current = true;
       setError(null);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'שגיאה בטעינת תלמידים');
+      // A failed refresh keeps the numbers already on screen.
+      if (!hasData.current) setError(err instanceof Error ? err.message : 'שגיאה בטעינת תלמידים');
     } finally {
       setLoading(false);
     }
@@ -247,6 +249,8 @@ export function useClassStudents(classId: string | null): UseClassStudents {
       supabase.removeChannel(channel);
     };
   }, [load, classId]);
+
+  useRefreshOnReturn(load);
 
   return { students, creditEvents, classCreditEvents, classLevelCredits, loading, error, refetch: load };
 }
